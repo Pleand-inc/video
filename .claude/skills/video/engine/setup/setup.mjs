@@ -50,34 +50,52 @@ function seconds(file) {
   return value;
 }
 
-// Main clips run end to end. A second-camera clip sits over its main clip; one without a match goes after the end.
+// Main clips run in the order of their names. A second-camera clip sits where its sound matches, and when it covers
+// several main clips, the gaps between those are kept. What has no certain place goes after the end and is reported.
 function layout({ main, second }) {
-  const synced = syncClips(main.map(c => c.path), second.map(c => c.path));
-  const frame = s => Math.round(s * FPS), placed = [], notes = [];
-  // A second clip can start before its main clip, so leave room when it would fall before zero or on its neighbour.
-  let at = 0, busy = 0;
-  for (const c of main) {
-    const mine = synced.map((s, i) => ({ ...s, ...second[i] })).filter(s => s.matched && s.main === c.path).sort((a, b) => a.offset - b.offset);
-    if (mine.length) at = Math.max(at, busy - frame(mine[0].offset), -frame(mine[0].offset));
-    const length = Math.floor(seconds(c.path) * FPS);
-    placed.push({ ...c, track: 0, start: at, frames: length });
-    for (const s of mine) {
-      const start = at + frame(s.offset), frames = Math.floor(seconds(s.path) * FPS);
-      if (start < busy) { notes.push({ path: s.path, reason: "overlaps another clip of the second camera" }); s.skipped = true; continue; }
-      placed.push({ path: s.path, bin: s.bin, track: 1, start, frames, score: s.score });
-      busy = start + frames;
+  const frame = s => Math.round(s * FPS), length = c => Math.floor(seconds(c.path) * FPS);
+  const synced = syncClips(main.map(c => c.path), second.map(c => c.path)).map((s, i) => ({ ...s, ...second[i], frames: length(second[i]) }));
+  const placed = [], notes = [], late = [];
+  const anchor = (s, c) => s.anchors.find(a => a.main === c.path);
+  const postpone = (clip, track, reason) => { late.push({ clip, track }); notes.push({ path: clip.path, reason }); };
+  let end = 0, busy = 0; // first free frame on V1 and on V2
+  main.forEach((c, i) => {
+    const frames = length(c), over = synced.filter(s => anchor(s, c));
+    const fixed = over.find(s => s.start !== undefined), fresh = over.filter(s => s.start === undefined && !s.late)
+      .sort((a, b) => anchor(a, c).offset - anchor(b, c).offset);
+    let start = end;
+    if (fixed) {
+      start = fixed.start - frame(anchor(fixed, c).offset);
+      if (start < end) return postpone(c, 0, "its synced place is taken by the main clip before it");
+    } else if (fresh.length) {
+      const offset = frame(anchor(fresh[0], c).offset);
+      start = Math.max(end, busy - offset, -offset);
+    } else if (end < busy) {
+      // Recorded while a second clip ran, or after it: keep it in the gap only when a later clip closes that gap.
+      const open = synced.find(s => s.start !== undefined && s.start + s.frames === busy);
+      const next = main.slice(i + 1).map(m => anchor(open, m)).find(Boolean);
+      if (!next) start = busy;
+      else if (end + frames > open.start - frame(next.offset)) return postpone(c, 0, "not synced and longer than the gap it was recorded in");
+      else notes.push({ path: c.path, reason: `lies under ${path.basename(open.path)} without a sync: its sound gave no clear match` });
     }
-    at += length;
-  }
-  let tail = Math.max(at, busy);
-  synced.forEach((s, i) => {
-    if (placed.some(p => p.path === s.path)) return;
-    const frames = Math.floor(seconds(s.path) * FPS);
-    placed.push({ path: s.path, bin: second[i].bin, track: 1, start: tail, frames, unsynced: true });
-    notes.push({ path: s.path, reason: s.reason ?? "overlaps another clip of the second camera" });
-    tail += frames;
+    placed.push({ path: c.path, bin: c.bin, track: 0, start, frames });
+    end = start + frames;
+    for (const s of fresh) {
+      const { offset, score } = anchor(s, c), at = start + frame(offset);
+      if (at < busy) { s.late = true; postpone(s, 1, "overlaps another clip of the second camera"); continue; }
+      s.start = at;
+      placed.push({ path: s.path, bin: s.bin, track: 1, start: at, frames: s.frames, score });
+      busy = at + s.frames;
+    }
   });
-  return { placed, notes: notes.filter((n, i) => notes.findIndex(m => m.path === n.path) === i) };
+  for (const s of synced) if (!s.matched) postpone(s, 1, s.reason);
+  let tail = Math.max(end, busy);
+  for (const { clip, track } of late) {
+    const frames = length(clip);
+    placed.push({ path: clip.path, bin: clip.bin, track, start: tail, frames, unsynced: true });
+    tail += frames;
+  }
+  return { placed, notes };
 }
 
 function sequencesXml(names) {

@@ -339,15 +339,21 @@ The harness reads the saved project first and does only what is missing.
 `engine/setup/setup.mjs <work folder> --stages "1단계 콜아웃,2단계 페인"` makes the folders, bins, sequences and `01.원본`, copies `01.원본` to `02.[file name]_1`, and saves the project under its Korean name after Premiere has closed it. `check.py <work folder>` reads the saved file and compares it with this section.
 
 - Files directly in `1.원본` are the main camera. Files in a folder below it, such as `항공샷`, are the second camera.
-- The sync compares the sound of both cameras. A clip without a clear match goes after the end of the sequence and is reported.
+- The sync compares the sound of both cameras. A second-camera clip without a clear match goes after the end of the sequence and is reported.
+- One long second-camera clip can cover several main clips. The gaps between those main clips are kept, as the editor does. A main clip of a few seconds may give no clear match; it then lies in its gap without a sync and is reported.
 - An existing project is never opened or replaced.
-- Tried on 2026-12-22 with synthetic clips and without Premiere: two known offsets were found to the frame, and a clip that matches nothing was left unsynced. The part that drives Premiere has not run yet.
+- Tried on 2026-12-22 on four real camera pairs of the chicken job, against the editor's own sync: all four found, at most 0.5 frame away. With the right main clip taken away, none was matched to a wrong one. The first version passed on synthetic clips and matched none of the real ones, so a change to the sync is tested on real sound.
+- The limits for a match were set on these same four pairs. Compare them with the editor's sync again on the next real job.
+- The long-clip case was tried on real sound cut into takes, not on a real long clip.
+- The part that drives Premiere has not run yet.
+- Real footage differs from camera to camera: the main camera gave H.264 at about 60 frames per second, the second one HEVC in HDR (HLG) at about 30, all stored on their side. How Premiere shows the HDR clips beside the others is not checked yet.
+- Footage that is only online in Drive cannot be read by commands of Claude Code, which run with automatic downloads turned off. The user allowed it once, for eight files. The harness needs a decided way for this before a real job.
 
 ### Open
 
 - In one reference project every effect sound has a gain of -15 dB, which gives peaks other than -18 dB. The written rule holds: a peak of -18 dB. The editor is told of the difference, since it may show that their automation works in another way.
 - The request says "the table of each stage". The tables have not been received.
-- Not tested yet: camera sync on real footage, telling speech from noise, moving items between bins, a Korean project name.
+- Not tested yet: telling speech from noise, moving items between bins, a Korean project name.
 - `07.쇼츠폼` stays empty unless a project that holds the guide is named with `--guide`.
 - How far the harness finishes a video beyond the first cut.
 
