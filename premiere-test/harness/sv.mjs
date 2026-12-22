@@ -1,0 +1,1 @@
+import { suite } from "./suite.mjs"; const s = await suite("tmp_save"); await s.unlock(); console.log((await s.raw("save_project")).x.replace(/\s+/g, " ").slice(0, 160)); console.log((await s.raw("list_sequences")).x.replace(/\s+/g, " ").slice(0, 1500)); s.c.close();

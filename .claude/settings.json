@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(~/Library/CloudStorage/**)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "filesystem": {
+      "denyWrite": ["~/Library/CloudStorage"]
+    },
+    "network": {
+      "allowedDomains": ["github.com", "api.github.com", "code.claude.com", "platform.claude.com"]
+    }
+  }
+}

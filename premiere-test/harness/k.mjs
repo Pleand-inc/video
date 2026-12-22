@@ -1,0 +1,4 @@
+import { suite, ROOT } from "./suite.mjs"; import { helpers } from "./lib.mjs"; const s = await suite("K_xml_speed"); const { T, raw, unlock } = s; const { clips, pr } = helpers(raw); await unlock();
+await T("XML로 배속 컷 조립", "import_fcp_xml", { path: ROOT + "media/speed_test.xml", mode: "into_open_project" }, r => ({ pass: true, note: r.x.replace(/\s+/g, " ").slice(0, 260) })); const q = (await raw("list_sequences")).j?.find(x => x.name === "XML_SPEED"); console.log("seq", JSON.stringify(q));
+if (q) { await raw("set_active_sequence", { sequence_id: q.id }); const i = (await raw("get_full_sequence_info", {})).j; for (const k of ["videoTracks", "audioTracks"]) console.log(k, JSON.stringify(i[k].flatMap(t => (t.clips ?? []).map(c => [c.name, +c.startSeconds?.toFixed(2), +c.endSeconds?.toFixed(2), "speed", c.speed, "offline", c.sourceOffline])))); console.log("size", i.width, i.height, "fps", JSON.stringify(i.frameRate)); }
+s.done();

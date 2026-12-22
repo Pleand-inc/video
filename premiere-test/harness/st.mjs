@@ -1,0 +1,1 @@
+import { suite } from "./suite.mjs"; const s = await suite("tmp_state"); const { raw } = s; const t = Date.now(); const p = await raw("get_project_info", {}, 15000); console.log(Date.now() - t, "ms", p.ok, p.x.replace(/\s+/g, " ").slice(0, 260)); const q = await raw("list_open_projects", {}, 15000); console.log(q.x.replace(/\s+/g, " ").slice(0, 700)); s.c.close?.();

@@ -1,0 +1,17 @@
+import { suite, ROOT } from "./suite.mjs"; import { helpers, items } from "./lib.mjs"; import fs from "node:fs";
+const s = await suite("G_titles_export"); const { T, raw, unlock } = s; const { clips, pr, near } = helpers(raw); await unlock(); const I = await items(raw); const one = r => r.x.replace(/\s+/g, " ").slice(0, 330); const F = ROOT + "exports/frames/";
+const mk = async (name, ids) => { await raw("create_sequence_from_clips", { name, item_ids: ids }); await raw("set_sequence_display_format", { video_display_format: 107 }); await raw("set_sequence_resolution", { width: 1080, height: 1920 }); };
+const shot = async (n, t) => { fs.rmSync(F + n + ".png", { force: true }); const r = await raw("export_frame", { output_path: F + n + ".png", time_seconds: t }); console.log("   frame", n, r.ok, fs.existsSync(F + n + ".png")); };
+const up = async () => pr((await clips()).filter(x => x.tr > 0));
+await mk("EN_TITLE", [I[2922]]);
+await T("한글 타이틀 2초", "add_title", { text: "무연그릴이면 냄새 걱정 없어요", track_index: 1, start_seconds: 2, duration_seconds: 2 }, async r => ({ pass: (await up()).length > 0, note: `applied ${r.j?.appliedStartSeconds}s, V2+: [${await up()}]` }));
+await T("타이틀 다른 템플릿(Bold Title)", "add_title", { template: "Bold Title", text: "초가공식품", track_index: 1, start_seconds: 5, duration_seconds: 2 }, async r => ({ pass: (await up()).split("|").length > 1, note: await up() }));
+await shot("en_title_3s", 3); await shot("en_title_6s", 6);
+const srt = "1\n00:00:00,200 --> 00:00:02,000\n생선 구울 때 기름 튀는 거\n\n2\n00:00:02,100 --> 00:00:04,500\n싫으시죠?\n"; fs.writeFileSync(ROOT + "media/cap.srt", srt);
+await T("SRT 자막 트랙", "create_caption_track", { action: "import_plan", transcript_path: ROOT + "media/cap.srt", transcript_format: "srt", approved_workspace_path: ROOT + "media", standard: "social_9x16", caption_format: "subtitle" }, async r => ({ pass: true, note: one(r) })); console.log("   captions readback:", one(await raw("read_sequence_captions"))); await shot("en_caption_1s", 1);
+const g = (await clips()).find(x => x.tr > 0); if (g) { console.log("   graphic comps:", JSON.stringify((await raw("list_clip_effects", { node_id: g.id })).j?.components?.map(c => [c.displayName, c.properties?.map(p => p.displayName + "=" + JSON.stringify(p.value)?.slice(0, 24)).slice(0, 6)])));
+  await T("기존 자막 문구 변경", "set_effect_property", { node_id: g.id, effect_name: "Text", property_name: "Source Text", value: "바뀐 문구" }, r => ({ pass: true, note: one(r) })); await shot("en_title_edited_3s", 3); await T("자막 위치 이동", "set_clip_position", { node_id: g.id, x: 0.5, y: 0.75, units: "normalized" }); await T("자막 크기", "set_clip_scale", { node_id: g.id, scale: 130 }); await shot("en_title_moved_3s", 3); }
+const p = await raw("get_encoder_presets"); const eprs = [...p.x.matchAll(/"([^"]+\.epr)"/g)].map(m => m[1]); fs.writeFileSync(ROOT + "results/presets.json", p.x); const h264 = eprs.filter(x => /H\.?264|High Quality|Match Source/i.test(x)); console.log("   presets", eprs.length, h264.slice(0, 6).map(x => x.split("/").pop()).join(" | "));
+const out = ROOT + "exports/en_title.mp4"; fs.rmSync(out, { force: true }); const preset = eprs.find(x => /Match Source - Adaptive High/i.test(x)) ?? h264[0];
+await T("영상 내보내기(mp4)", "export_sequence", { output_path: out, preset_path: preset, range: "entire", overwrite: true, timeout_minutes: 2 }, () => ({ pass: fs.existsSync(out) && fs.statSync(out).size > 1e5, note: fs.existsSync(out) ? (fs.statSync(out).size / 1e6).toFixed(1) + "MB" : "no file" }), 150000);
+s.done();

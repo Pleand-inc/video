@@ -1,0 +1,1 @@
+import { suite, ROOT } from "./suite.mjs"; const s = await suite("tmp_close"); const { raw, unlock } = s; await unlock(); for (const n of ["CTL_M2", "CTL_M", "CTL"]) { const r = await raw("close_project", { project_path: ROOT + `project/${n}.prproj`, save_first: false }, 20000); console.log(n, r.ok); await unlock(); } s.c.close?.();

@@ -1,0 +1,10 @@
+import { suite, ROOT, FISH } from "./suite.mjs"; import fs from "node:fs";
+const s = await suite("A_project_import"); const { T, raw } = s;
+const proj = ROOT + "project/MCP_기능점검.prproj";
+await T("새 프로젝트 만들기", "create_project", { path: proj }, async () => ({ pass: fs.existsSync(proj), note: "file on disk: " + fs.existsSync(proj) }), 90000);
+await T("프로젝트 정보 읽기", "get_project_info");
+for (const b of ["01.원본", "04.인서트", "07.쇼츠폼"]) await T("빈 만들기 " + b, "create_bin", { name: b });
+const files = ["IMG_2934.MOV", "IMG_2922.MOV", "IMG_2925.MOV", "IMG_2931.MOV", "IMG_2938.MOV", "IMG_2940.MOV"].map(f => FISH + f);
+await T("원본 6개 가져오기(한글 경로)", "import_media", { file_paths: files, target_bin: "01.원본" }, async () => { const r = await raw("list_project_items"); const n = files.filter(f => r.x.includes(f.split("/").pop())).length; return { pass: n === 6, note: n + "/6 visible in project" }; }, 90000);
+const items = await raw("list_project_items"); console.log("\nITEMS", items.x.replace(/\s+/g, " ").slice(0, 1800));
+fs.writeFileSync(ROOT + "results/items.json", items.x); s.done();

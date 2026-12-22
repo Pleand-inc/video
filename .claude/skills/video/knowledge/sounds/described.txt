@@ -1,0 +1,279 @@
+# path | kind | moments | what it is | basis (name = the name says it, guess = the name leaves doubt)
+#shorts#철판 볶음밥#소리까지 맛나네#good.m4a | cooking | appetite | fried rice cooking on an iron plate | name
+Chill guy foot massachill🦶 #chillguy #칠가이.m4a | music | relaxed, comic | "chill guy" meme music | guess
+MP_ASMR 먹는소리.mp3 | eating | appetite | close-up eating sound | name
+MP_Blood Splattering On Wall.mp3 | splat | gross, impact | wet splatter hitting a wall | name
+MP_Blood Splatters.mp3 | splat | gross, impact | wet splatter | name
+MP_Blood Squirt.mp3 | splat | gross, juice | short wet squirt | name
+MP_Blood Squirts.mp3 | splat | gross, juice | several wet squirts | name
+MP_Children Playing.mp3 | ambience | everyday, joy | children playing | name
+MP_Electric Typewriter.mp3 | machine | typing, information | electric typewriter | name
+MP_Flyby.mp3 | whoosh | transition, speed | something flies past | name
+MP_Gag.mp3 | voice | disgust | a single gag | name
+MP_Gagging.mp3 | voice | disgust | repeated gagging | name
+MP_Microwave.mp3 | machine | cooking, waiting | microwave oven | name
+MP_Orca.mp3 | animal | comic, surprise | orca call | name
+MP_Pew Pew.mp3 | game | comic, attack | toy laser shots | name
+MP_Shooting Star.mp3 | sparkle | magic, reveal | shooting star | name
+MP_Splitting Wood.mp3 | object | impact, breaking | wood being split | name
+MP_Swimming Pool Ambiance.mp3 | ambience | summer, everyday | swimming pool | name
+MP_Tearing Paper.mp3 | paper | opening, transition | paper tearing | name
+MP_Woop Woop.mp3 | game | comic, alert | "woop woop" | name
+MP_가벼운 타격 임팩트.mp3 | impact | emphasis, caption | light hit | name
+MP_거센 파도소리.mp3 | ambience | nature, drama | rough waves | name
+MP_경찰차 소리 (삐용삐용).mp3 | alert | warning, comic | police siren | name
+MP_과연 결과는_(멜로디).mp3 | tension | waiting, question | "and the result is" melody | name
+MP_귀여운 아기 도둑.mp3 | music | cute, sneaking | cute sneaking tune | guess
+MP_귀여운 자막용(또잉퐁).mp3 | pop | caption, cute | springy pop | name
+MP_그릇 깨지는 소리(챙).mp3 | object | shock, breaking | dish breaking | name
+MP_기계음(삐리릭).mp3 | electronic | information, caption, power-on | electronic trill | name
+MP_날아오는 강조 임팩트 1 (슈웅 쾅).mp3 | impact | emphasis, reveal, caption | flies in and slams | name
+MP_남자 구두 발걸음 소리 (뚜벅뚜벅).mp3 | footsteps | entrance | men's dress shoes walking | name
+MP_냄비에 물이 끓음.mp3 | cooking | appetite, waiting | water boiling in a pot | name
+MP_눈물 떨어지는 소리 (또로롱).mp3 | chime | sadness, caption, cute | falling-tear chime | name
+MP_능력 게이지 상승.mp3 | rise | improvement, growth | power gauge going up | name
+MP_당황했을 때(띠리리링).mp3 | comic | embarrassment, confusion | flustered ringing | name
+MP_대포 포성 (펑!).mp3 | impact | shock, reveal | cannon blast | name
+MP_도도한 구두 발걸음.mp3 | footsteps | entrance, confidence | heels walking proudly | name
+MP_돈통 소리 1.mp3 | money | price, saving | cash register | name
+MP_동전 또롱(La 톤).mp3 | money | price, reward, correct | single coin tone | name
+MP_동전 소리 2.mp3 | money | price, reward | coin | name
+MP_동전 짤랑이는 소리.mp3 | money | price, saving | coins jingling | name
+MP_동전먹는소리 2연속(중음).mp3 | money | reward, count | two game coins in a row | name
+MP_돼지(컹컹).mp3 | animal | comic, greed | pig snorting | name
+MP_두-둥.mp3 | drum | reveal, shock, emphasis | low two-beat drum | name
+MP_두근두근.mp3 | body | anticipation, tension | heartbeat | name
+MP_디제이 턴테이블 스크레치.mp3 | comic | stop, twist | record scratch | name
+MP_딴딴딴 상승음.mp3 | rise | count, reveal, list | three rising notes | name
+MP_띠로릭 상승음.mp3 | rise | improvement, caption | rising electronic trill | name
+MP_띠리리리링 상승음.mp3 | rise | improvement, reveal | longer rising trill | name
+MP_라이터 켜는 소리.mp3 | fire | ignition | lighter click | name
+MP_마시는 소리.mp3 | drinking | appetite, thirst | drinking | name
+MP_마우스 - 더블클릭.mp3 | click | selection, order | mouse double click | name
+MP_마우스 - 딸깍.mp3 | click | selection, order | mouse click | name
+MP_맑은 시냇물 흐르는소리.mp3 | ambience | nature, freshness | clear stream | name
+MP_맑은 잔물결_ 파도소리.mp3 | ambience | nature, calm | gentle ripples | name
+MP_멋있게 자막 등장 (슉~쿵!).mp3 | impact | caption, reveal, emphasis | whoosh ending in a thud | name
+MP_목탁 소리 (따닥~).mp3 | wood | comic, enlightenment, caption | wooden temple block, two knocks | name
+MP_목탁 소리 3 (딱).mp3 | wood | comic, enlightenment, emphasis | wooden temple block, one knock | name
+MP_물 리얼하게 마시는 소리(꿀꺽꿀꺽).mp3 | drinking | appetite, thirst | realistic gulping | name
+MP_물 위를 걷는 발소리.mp3 | footsteps | water | steps on water | name
+MP_물소리 (첨벙_ 풍덩).mp3 | water | washing, falling | splash and plunge | name
+MP_물에 첨벙 빠지는 소리 1.mp3 | water | washing, falling | plunge into water | name
+MP_미니버스 클락션.mp3 | alert | warning, comic | bus horn | name
+MP_밑줄긋기.mp3 | writing | underline, information | drawing an underline | name
+MP_바이올린 솔로 연주.mp3 | music | elegance, drama | solo violin phrase | name
+MP_밝은 띠리링.mp3 | chime | correct, joy, caption | bright chime | name
+MP_방귀 소리 (뿡).mp3 | comic | embarrassment | fart | name
+MP_배고픈 소리 (꼬르륵).mp3 | body | hunger | stomach growl | name
+MP_번뜩이는 아이디어 (전구).mp3 | chime | idea, solution | light-bulb idea | name
+MP_볼펜 낙서 소리.mp3 | writing | information, underline | ballpoint scribble | name
+MP_비행기 이륙 소리.mp3 | vehicle | speed, departure | aeroplane taking off | name
+MP_빰빰빰빰 상승음.mp3 | rise | count, reveal | four rising brass-like notes | name
+MP_뺨을 강하게 때림.mp3 | impact | shock, attack | hard slap | name
+MP_뻐꾸기 시계 소리 1.mp3 | clock | time, comic | cuckoo clock | name
+MP_뾱 빠지는 소리.mp3 | pop | caption, removal | plop of something coming out | name
+MP_뿌잇 등장음.mp3 | pop | entrance, cute | squeaky entrance | name
+MP_산 속에서 지저귀는 새소리.mp3 | ambience | nature, morning | birds in the mountains | name
+MP_샤랄라 효과음(뾰로롱).mp3 | sparkle | magic, beauty, clean | shimmering sparkle | name
+MP_쉭 날카롭게 지나가는.mp3 | whoosh | transition, speed, cutting | sharp swish | name
+MP_시내버스 시동걸고 출발 (부웅).mp3 | vehicle | departure | bus starting and leaving | name
+MP_심장소리2.mp3 | body | anticipation, tension | heartbeat | name
+MP_아그작 과자 먹는 소리.mp3 | eating | appetite, crisp | crunching a snack | name
+MP_아기 신발 소리 (삑삑).mp3 | squeak | cute, footsteps | squeaky baby shoes | name
+MP_연속 물방울(뽁뽁뽁).mp3 | pop | list, count, cute | run of bubble pops | name
+MP_오답 처리 (삐삐).mp3 | wrong | wrong, warning | wrong answer | name
+MP_올라가며 긴장감 주는 현악기.mp3 | tension | build-up | strings rising in tension | name
+MP_와우3.mp3 | voice | surprise, praise | "wow" | name
+MP_원숭이 울음소리(끼잉끼익).mp3 | animal | comic, excitement | monkey | name
+MP_유리 닦기.mp3 | cleaning | clean, washing | rubbing glass clean | name
+MP_작은 카메라 찰칵 소리.mp3 | camera | freeze-frame, proof | small camera shutter | name
+MP_잔잔한 파도소리.mp3 | ambience | nature, calm | calm waves | name
+MP_전자기기 꺼지는 소리.mp3 | electronic | failure, power-off | device powering down | name
+MP_전자레인지 땡.mp3 | machine | done, cooking | microwave "ding" | name
+MP_전자음 카운트 (삐비비빅).mp3 | electronic | count, information | electronic counting | name
+MP_전화 종소리.mp3 | alert | order, attention | telephone bell | name
+MP_종 소리 (때에엥).mp3 | bell | done, start, emphasis | struck bell | name
+MP_종이 구기기.mp3 | paper | rejection | crumpling paper | name
+MP_종이 넘기기.mp3 | paper | transition, information | turning pages | name
+MP_종이 넘기는 소리 (부드럽게 사각).mp3 | paper | transition, information | soft page turn | name
+MP_종이에 연필로 밑줄 긋기 .mp3 | writing | underline, information | short pencil underline | name
+MP_진흙속에서 오크 태어나는 소리.mp3 | splat | gross | something rising from mud | name
+MP_집중용 띵 2.mp3 | bell | attention, emphasis | single "ding" for focus | name
+MP_짜잔 (금관악기).mp3 | fanfare | reveal, finished-dish | brass "ta-da" | name
+MP_짧은 박수 환호.mp3 | crowd | praise, success | short applause and cheer | name
+MP_짧은 스윙 소리 (낮은 버전).mp3 | whoosh | transition, caption, speed | short low swing | name
+MP_차락 종이 넘기는 소리.mp3 | paper | transition, information | crisp page flick | name
+MP_찰지게 때리는 소리.mp3 | impact | attack, comic | snappy slap | name
+MP_추워서 오들거리는 소리.mp3 | comic | cold, fear | shivering | name
+MP_치킨 먹는 소리.mp3 | eating | appetite, crisp | eating fried chicken | name
+MP_카메라 돌아가는 소리 지이이잉.mp3 | camera | zoom, filming | camera motor | name
+MP_카메라 셔터 찰칵.mp3 | camera | freeze-frame, proof | camera shutter | name
+MP_카툰 효과음 2 (달달 떨리는).mp3 | comic | fear, cold | cartoon trembling | name
+MP_칼 헛질하는 소리(휙).mp3 | whoosh | cutting, transition, speed | blade cutting the air | name
+MP_캐릭터가 동전_ 점수 얻는 띠용 소리.mp3 | game | reward, correct | game point | name
+MP_컴퓨터 키보드 타자.mp3 | machine | typing, information | computer keyboard | name
+MP_코골기.mp3 | body | boredom, sleep | snoring | name
+MP_타이머 재는 시계음(째깍째깍).mp3 | clock | time, waiting, tension | ticking timer | name
+MP_탄산음료 따르는 소리.mp3 | drinking | appetite, thirst, freshness | pouring a fizzy drink | name
+MP_팡파레 소리 4 (따란~).mp3 | fanfare | reveal, success, finished-dish | fanfare "ta-ran" | name
+MP_폭죽 소리 2 (탕!).mp3 | celebration | success, shock | party popper | name
+MP_폭죽이 펑하고 터지는 소리.mp3 | celebration | success, reveal | firework bursting | name
+MP_필기2.mp3 | writing | information | handwriting | name
+MP_핑거스냅 1.mp3 | click | transition, idea | finger snap | name
+MP_한 입 베어 무는 과자 먹는 소리.mp3 | eating | appetite, crisp | one crunchy bite | name
+MP_헉 (숨넘어감).mp3 | voice | shock | gasp | name
+MP_환호 (오케스트라 징글).mp3 | fanfare | success, reveal | orchestral cheer jingle | name
+MP_후웅 여성 소리.mp3 | voice | disappointment | a woman's "hu-ung" | guess
+MP_힙한 뿌뿌뿌뿌이~.mp3 | horn | celebration, comic, reveal | hip horn "ppu-ppu-ppu" | name
+MP_힙합 스타일 로고 사운드.mp3 | logo | logo, opening | hip-hop logo sound | name
+Monkey - Sound Effect.m4a | animal | comic, excitement | monkey | name
+SFX Crystal Glass - ROYALTY FREE.mp4 | object | elegance, freshness | crystal glass | name
+_GATE3_TEST/gate3_test_tone.wav | test | none | the team's test tone, never used in a video | name
+고기구워먹는(삼겹살).m4a | cooking | appetite | grilling pork belly | name
+공포/MP_으스스한 배경음.mp3 | tension | fear, suspicion | eerie background | name
+귀신/MP_귀신의 집 입장 테마.mp3 | tension | fear, entrance | haunted-house theme | name
+귀신/MP_귀신이 스윽 지나감.mp3 | whoosh | fear, transition | ghost gliding past | name
+귀여운 장면 전환/MP_Dog Toy Squeaks.mp3 | squeak | cute, comic | dog toy squeaks | name
+귀여운 장면 전환/MP_게임 효과음 5 (뽀잉 점프).mp3 | spring | cute, jump, caption | springy game jump | name
+귀여운 장면 전환/MP_귀여운 만화 등장음.mp3 | pop | entrance, cute, caption | cute cartoon entrance | name
+귀여운 장면 전환/MP_귀여운 시스템 (뾰롱).mp3 | chime | caption, cute, information | cute system sound | name
+귀여운 장면 전환/MP_귀여운 오류(띠링).mp3 | wrong | wrong, cute | cute error | name
+귀여운 장면 전환/MP_귀여운 캐릭터 점프.mp3 | spring | cute, jump, caption | cute character jump | name
+귀여운 장면 전환/MP_또잉!.mp3 | spring | cute, caption, surprise | very short "boing" | name
+귀여운 장면 전환/MP_물 소리(뽀잉).mp3 | spring | cute, water, caption | watery bounce | name
+귀여운 장면 전환/MP_별똥별 떨어진 맑은 티용 소리.mp3 | sparkle | reveal, cute, magic | clear falling-star ping | name
+귀여운 장면 전환/MP_뽑 (거품 터지는 소리).mp3 | pop | caption, cute | bubble bursting | name
+귀여운 장면 전환/MP_아기 신발 소리 (삑삑).mp3 | squeak | cute, footsteps | squeaky baby shoes | name
+귀여운 장면 전환/MP_자막 등장 (뾱).mp3 | pop | caption, cute | short caption pop | name
+귀여운 장면 전환/MP_카툰 효과음 6 (아기 신발 소리 삐뽀).mp3 | squeak | cute, comic | cartoon baby shoes | name
+귀여운 장면 전환/동영상 효과음 (러버덕).m4a | squeak | cute, comic | rubber duck | name
+귀여운 장면 전환/따라랑(별소리 맑은).mp3 | sparkle | caption, cute | very short clear star sound | name
+귀여운/MP_Hello Baby Girl.mp3 | voice | cute, greeting | a voice saying "hello baby girl" | guess
+귀여운/MP_게임 효과음 7 (물기 많은 슬라임 소리).mp3 | splat | cute, gross, soft | wet slime | name
+귀여운/MP_높은 물방울 올라가는 소리.mp3 | rise | cute, water, count | high water drops going up | name
+귀여운/MP_맑은 아이템 사용.mp3 | game | reward, solution | clear item-use sound | name
+귀여운/MP_물 넘어가는 소리(또잉 또잉 ).mp3 | spring | cute, water, footsteps | repeated watery "boing" | name
+귀여운/MP_방울방울 떨어지는 물방울.mp3 | water | cute, freshness | small falling drops | name
+귀여운/MP_비커 속 물이 보글보글 거리는 소리(낮은소리).mp3 | water | waiting, science, cooking | low bubbling in a beaker | name
+귀여운/MP_슬라임 공격.mp3 | splat | attack, cute | slime attack | name
+귀여운/MP_슬라임 죽음.mp3 | splat | failure, cute | slime dying | name
+귀여운/MP_슬라임의 점프 (boing).mp3 | spring | cute, jump | slime jump | name
+귀여운/MP_커피 추출 진동.mp3 | machine | cooking, waiting | coffee machine | name
+동물/MP_Lion Roar.mp3 | animal | power, shock | lion roar | name
+동물/MP_고양이(와웅).mp3 | animal | cute, comic | cat | name
+동물/MP_호랑이 포효 (으르렁).mp3 | animal | power, anger | tiger growl | name
+띠링/MP_가전제품 종료음(띵동).mp3 | chime | done, cooking | appliance finished | name
+띠링/MP_네 말이 정답이야(또로롱~).mp3 | chime | correct, praise | correct answer | name
+띠링/MP_다음 문제 효과음(띠링~).mp3 | chime | next-step, list | next question | name
+띠링/MP_다음으로 넘어가는 맑은 소리(띠링~).mp3 | chime | next-step, transition | clear "next" chime | name
+띠링/MP_맑고 경쾌한 띠링 알림음.mp3 | chime | information, joy, caption | clear cheerful notice | name
+띠링/MP_맑은 알림음 (띠링).mp3 | chime | information, caption | clear notice | name
+띠링/MP_버튼 효과음 (띠리링).mp3 | chime | selection, caption | button trill | name
+띠링/MP_버튼음2(띠링).mp3 | chime | selection, caption | button chime | name
+띠링/MP_전송음(또동).mp3 | chime | message, order | message sent | name
+띠링/MP_짧은 알림음(고음 띠링).mp3 | chime | information, caption | short high notice | name
+러키비키.m4a | voice | luck, joy | "lucky vicky" meme | guess
+마법+뾰로롱/MP_마법가루 뿌리는 요정의 등장 (뾰로롱).mp3 | sparkle | magic, entrance, seasoning | fairy scattering magic dust | name
+마법+뾰로롱/MP_마법의 가루 - 2.mp3 | sparkle | magic, seasoning | magic dust | name
+마법+뾰로롱/MP_마법의 가루.mp3 | sparkle | magic, seasoning | magic dust | name
+마법+뾰로롱/MP_예능 자막 (반짝반짝).mp3 | sparkle | clean, beauty, caption | twinkling | name
+마법+뾰로롱/MP_예능 자막 (샤랄라 스파클).mp3 | sparkle | clean, beauty, caption | shimmering sparkle | name
+마법+뾰로롱/MP_예능 자막 (우아한 하프).mp3 | sparkle | elegance, dream, caption | elegant harp | name
+마법+뾰로롱/MP_정보성 알림음(뾰로롱).mp3 | chime | information, caption | informative notice | name
+말왕 이거보세요오 모음.m4a | voice | attention, comic | collection of "look at this" lines | name
+모음zip쇼츠/MP_Tiny Button Push.mp3 | click | selection, caption | tiny button | name
+모음zip쇼츠/MP_귀여운 자막용(또잉퐁).mp3 | pop | caption, cute | springy pop | name
+모음zip쇼츠/MP_귀여운 캐릭터 점프.mp3 | spring | cute, jump, caption | cute character jump | name
+모음zip쇼츠/MP_대포 소리 (펑).mp3 | impact | shock, reveal | cannon | name
+모음zip쇼츠/MP_스위치 on.mp3 | click | power-on, start | switch on | name
+모음zip쇼츠/MP_으악.mp3 | voice | shock, fear | "argh" | name
+몽키.WAV | animal | comic, excitement | monkey | guess
+물, 병, 술, 마시는/MP_Neck Snap.mp3 | object | breaking, shock | quick snap | name
+물, 병, 술, 마시는/MP_고기 굽는 소리.mp3 | cooking | appetite | meat sizzling | name
+물, 병, 술, 마시는/MP_국물 먹기.mp3 | eating | appetite | slurping soup | name
+물, 병, 술, 마시는/MP_꿀꺽 4번 마시는 소리.mp3 | drinking | appetite, thirst | four gulps | name
+물, 병, 술, 마시는/MP_또기닥 단일음.mp3 | wood | caption, closing | single "ttogidak" knock | guess
+물, 병, 술, 마시는/MP_물 마시는 소리.mp3 | drinking | thirst | drinking water | name
+물, 병, 술, 마시는/MP_병맥주 따는 소리 (뻥).mp3 | drinking | opening, freshness | bottle opened with a pop | name
+물, 병, 술, 마시는/MP_병맥주 따는 소리.mp3 | drinking | opening, freshness | beer bottle opened | name
+물, 병, 술, 마시는/MP_스위치 on.mp3 | click | power-on, start | switch on | name
+물, 병, 술, 마시는/MP_캔맥주 따르는 소리.mp3 | drinking | appetite, freshness | canned beer being poured | name
+배달의민족 주문접수 소리.m4a | alert | order, comic | delivery-app order notice | name
+불/MP_Flame Arrow.mp3 | fire | attack, speed | flaming arrow | name
+불/MP_Small Fireball.mp3 | fire | attack, heat | small fireball | name
+불/MP_성냥 불붙이는 소리.mp3 | fire | ignition | striking a match | name
+불/MP_성냥에 불붙은 치익 소리.mp3 | fire | ignition, heat | match flaring | name
+뽁/MP_Blop.mp3 | pop | caption, cute | very short blop | name
+뽁/MP_귀엽게 뽁하는 알람소리.mp3 | pop | caption, cute, information | cute pop alarm | name
+쎄한/MP_궁금 미스테리한 배경음.mp3 | tension | question, suspicion | curious mystery background | name
+쎄한/MP_쉭 심각한 단일음.mp3 | tension | seriousness, warning | single serious swish | name
+쎄한/MP_쎄한 현악기 소리.mp3 | tension | suspicion, fear | chilling strings | name
+어어엉.mp3 | voice | sadness, comic | "eo-eo-eong" | guess
+예능/#애니효과음 키킷. (일본악기 딱다기).m4a | wood | reveal, tension, comic | Japanese wooden clappers | name
+예능/Asmr 히잉 효과음.m4a | voice | disappointment, cute | whimper | name
+예능/MP_Thought.mp3 | tension | thinking, question | thinking sound | guess
+예능/MP_가벼운 총 쏘는 소리(탕).mp3 | gun | attack, emphasis | light gunshot | name
+예능/MP_기분 좋은 아기 웃음.mp3 | voice | joy, cute | happy baby laugh | name
+예능/MP_긴장감 조성하는 현악기 소리.mp3 | tension | build-up, suspicion | tense strings | name
+예능/MP_깨달음을 얻은 소리1(뚱).mp3 | bell | enlightenment, idea | low realization tone | name
+예능/MP_난감한 상황 (또옹).mp3 | comic | embarrassment | awkward "ttong" | name
+예능/MP_남자 절규 소리(으아악).mp3 | voice | shock, despair | man screaming | name
+예능/MP_눈물 떨어지는 소리 (또로롱).mp3 | chime | sadness, caption, cute | falling-tear chime | name
+예능/MP_동굴 속 물방울 소리.mp3 | water | silence, emptiness | drop in a cave | name
+예능/MP_드럼 셋 3 (두두둥 쿵쿵).mp3 | drum | reveal, punchline | drum fill | name
+예능/MP_띡 둔탁한 단일음.mp3 | click | emphasis, caption | dull single tick | name
+예능/MP_라이플 총소리.mp3 | gun | attack, shock | rifle shot | name
+예능/MP_멍 때리다가 깰 때(댕~).mp3 | bell | enlightenment, attention | bell that wakes someone up | name
+예능/MP_목탁 소리 (따닥~).mp3 | wood | comic, enlightenment, caption | wooden temple block, two knocks | name
+예능/MP_목탁 소리 2 (딱딱딱).mp3 | wood | comic, enlightenment, list | wooden temple block, three knocks | name
+예능/MP_북소리 (두둥).mp3 | drum | reveal, shock, emphasis | deep drum | name
+예능/MP_쉭~ 두두둑! 총소리.mp3 | gun | attack, speed | swish and burst of shots | name
+예능/MP_시무룩 힝구 (뽀용).mp3 | comic | disappointment, cute | sulky "ppoyong" | name
+예능/MP_실패 불안 (jingle).mp3 | wrong | failure, wrong | failure jingle | name
+예능/MP_쎄한 현악기 소리.mp3 | tension | suspicion, fear | chilling strings | name
+예능/MP_아아아아↗2 (짜증).mp3 | voice | annoyance | irritated voice going up | name
+예능/MP_아아아아아1 (짜증).mp3 | voice | annoyance | irritated voice | name
+예능/MP_양동이 맞는 소리(퍽! 땡~).mp3 | impact | comic, attack | hit with a bucket | name
+예능/MP_어이없어 하는 소리(도오옹).mp3 | comic | disbelief, embarrassment | dumbfounded "do-ong" | name
+예능/MP_엉뚱한 예능 자막 강조음.mp3 | comic | caption, emphasis, twist | quirky caption accent | name
+예능/MP_예능 자막 (심각).mp3 | tension | seriousness, caption | serious caption | name
+예능/MP_예능 자막용(두두둥).mp3 | drum | caption, reveal, emphasis | caption drum | name
+예능/MP_예능 효과음 3 (맑은 전자음).mp3 | electronic | information, caption | clear electronic tone | name
+예능/MP_예능 효과음 4 (양동이에 물 떨어지는 소리).mp3 | water | silence, emptiness, comic | drop into a bucket | name
+예능/MP_예능 효과음 6 (타닥~!).mp3 | wood | caption, emphasis | quick "tadak" | name
+예능/MP_예능 효과음 7 (깨달음).mp3 | bell | enlightenment, idea | realization | name
+예능/MP_예능자막 (빰!).mp3 | impact | caption, reveal, emphasis | single "bam" | name
+예능/MP_욕 가리는 삐처리.mp3 | electronic | censor, comic | censor bleep | name
+예능/MP_우드 마법효과음(또로로로롱).mp3 | sparkle | magic, transition | wooden magic run | name
+예능/MP_으으응.mp3 | voice | question, doubt | "eu-eu-eung" | guess
+예능/MP_장난감 밟을 때 나는 소리(삐빅).mp3 | squeak | comic, footsteps | stepping on a toy | name
+예능/MP_좋은 고급 아이템 획득 (또로롱).mp3 | game | reward, reveal, success | rare item obtained | name
+예능/MP_찰지게 때리는 소리.mp3 | impact | attack, comic | snappy slap | name
+예능/MP_충격 (두둥).mp3 | drum | shock, reveal | shock drum | name
+예능/MP_퍼커션 소리 4 (또도동).mp3 | drum | caption, list, light | light percussion | name
+예능/MP_황당1(빨래판 긁는 소리).mp3 | comic | disbelief, twist | washboard scrape | name
+예능/hand sprinkle seasoning hand blank 조미료사운드 소금사운드 조미료뿌리는소리 saltsound saltsoundefx saltfoley soundefx.mp3 | cooking | seasoning, appetite | sprinkling salt or seasoning by hand | name
+예능/권총소리(효과음).m4a | gun | attack, shock | pistol shot | name
+예능/나야 나 공주 (나야 나 공주).mp3 | voice | entrance, comic, confidence | "it's me, the princess" | name
+예능/놉 효과음.m4a | voice | rejection, wrong | "nope" | name
+예능/아아악~ 어엉.mp3 | voice | despair, comic | scream turning into crying | name
+예능/요리왕 비룡 미미 (고음질)_144p.mp4 | voice | delicious, finished-dish | "mimi" (delicious) line from a cooking cartoon | name
+예능/인트로/MP_멋진 등장 인트로.mp3 | music | entrance, opening | grand entrance intro | name
+예능/인트로/MP_예능 등장 인트로1.mp3 | music | entrance, opening | variety-show intro | name
+예능/인트로/MP_예능 등장 인트로2.mp3 | music | entrance, opening | variety-show intro | name
+예능/인트로/MP_카툰 등장 인트로.mp3 | music | entrance, opening, cute | cartoon intro | name
+오토튠 아기 우는 소리 (1).m4a | voice | sadness, comic | auto-tuned crying baby | name
+원숭이 울음소리 #animal #동물 #원숭이.m4a | animal | comic, excitement | monkey | name
+원숭이의 울음소리.m4a | animal | comic, excitement | monkey | name
+임재범 - 너를 위해 [가사 Lyrics].m4a | music | drama, sadness, comic | the ballad "너를 위해" | name
+지각일 때 이거 들으면 속도 빨라짐.m4a | music | speed, urgency | fast hurrying music | name
+진짜 역대급 짱구 웃긴장면 (ㄹㅈㄷㅋㅋㅋㅋ).m4a | voice | comic | funny scene with cartoon voices | name
+짱구는 못말려 오프닝 BGM.m4a | music | opening, comic, cute | cartoon opening music | name
+카톡 알림음.m4a | alert | message | messenger notice | name
+포자효과.m4a | ambience | unknown | unclear from the name, long recording | guess
+휙/MP_swosh (강) - 1.mp3 | whoosh | transition, caption, speed | strong short swoosh | name
+휙/MP_휙 넘기는 소리.mp3 | whoosh | transition, swipe | flick past | name
+휙/MP_휙 던지는 소리 2.mp3 | whoosh | throwing, transition, caption | light throw | name
+휙/MP_휙 던지는 소리.mp3 | whoosh | throwing, transition | throw | name
+휙/MP_휙 장면전환.mp3 | whoosh | transition | scene change | name

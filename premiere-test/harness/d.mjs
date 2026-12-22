@@ -1,0 +1,24 @@
+import { suite, ROOT } from "./suite.mjs"; import { helpers, ID } from "./lib.mjs";
+const s = await suite("D_korean_retest"); const { T, raw, unlock } = s; const { clips, pr, near } = helpers(raw); await unlock(); const one = r => r.x.replace(/\s+/g, " ").slice(0, 200);
+const V = async () => (await clips()).filter(x => x.tr === 0);
+await raw("create_sequence_from_clips", { name: "KO_TEST", item_ids: [ID[2934], ID[2922], ID[2925]] }); await raw("set_sequence_display_format", { video_display_format: 107 }); await raw("set_sequence_resolution", { width: 1080, height: 1920 });
+let v = await V(); const c = v[0].id, a = (await clips("audio"))[0].id; const fx = async id => (await raw("list_clip_effects", { node_id: id })); const prop = async (id, comp, p) => { const r = await fx(id); return r.j?.components?.find(x => x.displayName === comp)?.properties?.find(x => x.displayName === p); };
+console.log("[모션 - 한국어 이름]");
+for (const [p, val] of [["비율 조정", 120], ["회전", 3], ["위치", [0.5, 0.45]]]) await T("모션 " + p, "set_effect_property", { node_id: c, effect_name: "모션", property_name: p, value: val }, async () => { const q = await prop(c, "모션", p); return { pass: JSON.stringify(q?.value)?.slice(0, 4) === JSON.stringify(val).slice(0, 4) || Math.abs(q?.value - val) < 0.01, note: JSON.stringify(q?.value) }; });
+await T("불투명도 90", "set_effect_property", { node_id: c, effect_name: "불투명도", property_name: "불투명도", value: 90 }, async () => ({ pass: (await prop(c, "불투명도", "불투명도"))?.value === 90, note: "" }));
+for (const [t, val] of [[0.2, 100], [1.2, 125]]) await T(`줌 키프레임 ${t}초=${val}%`, "add_keyframe", { node_id: v[1].id, effect_name: "모션", property_name: "비율 조정", time_seconds: v[1].s + t, value: val });
+await T("키프레임 베지어", "set_keyframe_interpolation", { node_id: v[1].id, effect_name: "모션", property_name: "비율 조정", time_seconds: v[1].s + 0.2, interpolation: "bezier" }); { const r = await raw("get_keyframes", { node_id: v[1].id, effect_name: "모션", property_name: "비율 조정" }); console.log("   keyframes:", one(r)); }
+console.log("[효과 - 우리 팀이 쓰는 것]");
+for (const e of ["가우시안 흐림", "모자이크", "그림자 효과", "모퉁이 고정", "색조", "변형", "Lumetri 색상", "마스크2"]) await T("효과: " + e, "apply_effect", { node_id: v[2].id, effect_name: e }, async () => { const r = await fx(v[2].id); return { pass: r.j?.components?.some(x => x.displayName === e), note: "" }; });
+await T("흐림 정도 30", "set_effect_property", { node_id: v[2].id, effect_name: "가우시안 흐림", property_name: "흐림", value: 30 }); console.log("   blur props:", JSON.stringify((await fx(v[2].id)).j?.components?.find(x => x.displayName === "가우시안 흐림")?.properties?.map(p => [p.displayName, p.value])));
+console.log("   lumetri props:", JSON.stringify((await fx(v[2].id)).j?.components?.find(x => x.displayName === "Lumetri 색상")?.properties?.map(p => p.displayName).slice(0, 40)));
+await T("색보정(전용 도구)", "color_correct", { node_id: v[1].id, exposure: 0.3 });
+for (const n of ["교차 디졸브", "크로스 디졸브(레거시)"]) await T("화면전환: " + n, "add_transition", { transition_name: n, track_index: 0, cut_point_seconds: v[1].s, duration_seconds: 0.3 });
+console.log("[오디오]");
+await T("볼륨 -6dB", "set_effect_property", { node_id: a, effect_name: "볼륨", property_name: "레벨", value: 10 ** ((-6 - 15) / 20) }, async () => { const q = await prop(a, "볼륨", "레벨"); return { pass: Math.abs(q.value - 10 ** (-21 / 20)) < 0.002, note: `level ${(20 * Math.log10(q.value) + 15).toFixed(1)} dB` }; });
+for (const [t, db] of [[0.2, 0], [0.8, -12]]) await T(`볼륨 키프레임 ${t}초=${db}dB`, "add_keyframe", { node_id: a, effect_name: "볼륨", property_name: "레벨", time_seconds: t, value: 10 ** ((db - 15) / 20) });
+await T("오디오 전환(지속 가감속)", "add_audio_transition_to_clip", { node_id: (await clips("audio"))[1].id, position: "start", duration_seconds: 0.2, transition_name: "지속 가감속" });
+console.log("[컷/클립]"); v = await V();
+await T("정상 클립 이동(+3초)", "move_clip", { node_id: v[2].id, new_start_seconds: v[2].s + 3 }, async () => { const n = await V(); return { pass: near(n.at(-1).s, v[2].s + 3), note: pr(n) }; });
+console.log("[타이틀]"); const r = await T("한글 타이틀(기본)", "add_title", { text: "생선 구울 때 기름 튀는 거 싫으시죠?", track_index: 1, start_seconds: 0.5, duration_seconds: 3 }); console.log(r.x.replace(/\s+/g, " ").slice(0, 1500)); console.log("   V2:", pr((await clips()).filter(x => x.tr >= 1)));
+s.done();

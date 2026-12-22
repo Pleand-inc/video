@@ -1,0 +1,4 @@
+import { suite, ROOT } from "./suite.mjs"; import { helpers } from "./lib.mjs"; import fs from "node:fs"; const s = await suite("M_last"); const { T, raw, unlock } = s; const { clips, pr } = helpers(raw); await unlock();
+const q = (await raw("list_sequences")).j.find(x => x.name === "EN_MISC"); await raw("set_active_sequence", { sequence_id: q.id }); await raw("set_sequence_display_format", { video_display_format: 107 });
+fs.rmSync(ROOT + "exports/freeze.png", { force: true }); await T("정지 화면", "freeze_frame", { time_seconds: 3, output_path: ROOT + "exports/freeze.png", duration_seconds: 1 }, async () => ({ pass: true, note: pr(await clips()) })); await unlock();
+await raw("set_clip_selection", { node_id: (await clips())[0].id, selected: true }); await T("장면 자동 감지", "scene_edit_detection", { action: "CreateMarkers" }); await unlock(); await T("프로젝트 저장", "save_project"); s.done();

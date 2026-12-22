@@ -1,0 +1,29 @@
+.DS_Store
+__pycache__/
+node_modules/
+.env*
+.claude/settings.local.json
+.claude/skills/video/evals/results/
+
+# Work on videos stays on the computer
+jobs/*
+!jobs/.gitkeep
+
+# Capability test: keep the scripts and the findings only
+premiere-test/*
+!premiere-test/harness/
+!premiere-test/점검결과.md
+
+# Media and Premiere files, wherever they are
+*.mov
+*.mp4
+*.m4a
+*.mp3
+*.wav
+*.aif
+*.mxf
+*.prproj
+*.prin
+*.mogrt
+*.pek
+*.cfa

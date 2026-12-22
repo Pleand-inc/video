@@ -1,0 +1,8 @@
+import { connect } from "./mcp.mjs"; import fs from "node:fs";
+const P = "/Users/pleand/coding/video/premiere-test/project/하네스_사본/26.12.18_[메타광고]생선/"; const f = P + "IMG_2934.MOV", g = P + "IMG_2922.MOV";
+const c = await connect({ PATH: "/opt/homebrew/bin:" + process.env.PATH }); const out = [];
+const T = async (n, a) => { const s = Date.now(); let ok, x; try { const r = await c.call(n, a, 50000); ok = !r.isError; x = (r.content ?? []).map(y => y.text ?? `[${y.type}]`).join("\n"); } catch (e) { ok = false; x = "THROW " + e.message; } out.push({ n, a, ok, ms: Date.now() - s, x }); console.log(`${ok ? "OK  " : "FAIL"} ${n} ${Date.now() - s}ms :: ${x.replace(/\s+/g, " ").slice(0, 420)}`); };
+const srt = "1\n00:00:00,000 --> 00:00:01,500\n생선 구울 때 기름 튀는 거 싫으시죠\n\n2\n00:00:01,600 --> 00:00:03,400\n무연그릴이면 냄새 걱정 없어요\n";
+await Promise.all([T("inspect_media_streams", { media_path: f }), T("detect_silence", { media_path: f, noise_threshold_db: -35, min_duration_seconds: 0.4 }), T("analyze_loudness", { media_path: f }), T("detect_audio_transients", { media_path: f }), T("detect_source_scene_changes", { media_path: g }), T("detect_motion_peaks", { media_path: g }), T("detect_beats", { media_path: f })]);
+await Promise.all([T("plan_captions", { transcript_text: srt, transcript_format: "srt", standard: "social_9x16" }), T("check_captions", { text: srt, format: "srt", standard: "social_9x16" }), T("get_caption_style_guidance", {}), T("list_stock_titles", {}), T("get_capabilities", {}), T("get_advanced_feature_support", {})]);
+fs.writeFileSync("../results/offline.json", JSON.stringify(out, null, 1)); c.close();

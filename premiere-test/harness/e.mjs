@@ -1,0 +1,14 @@
+import { suite, ROOT } from "./suite.mjs"; import { helpers, ID } from "./lib.mjs"; import fs from "node:fs";
+const s = await suite("E_titles_frames"); const { T, raw, unlock } = s; const { clips, pr, near } = helpers(raw); await unlock(); const F = ROOT + "exports/frames/"; const one = r => r.x.replace(/\s+/g, " ").slice(0, 260);
+const tracks = async () => { const j = (await raw("get_full_sequence_info", { clip_limit: 200 })).j; return j.name + " :: " + j.videoTracks.map(t => `V${t.index + 1}[${(t.clips ?? []).map(c => c.name.replace(".MOV", "") + "@" + c.startSeconds?.toFixed(2) + "-" + c.endSeconds?.toFixed(2)).join(", ")}]`).join(" "); };
+const shot = (n, t) => T("화면 뽑기 " + n, "export_frame", { output_path: F + n + ".png", time_seconds: t }, () => { const f = [F + n + ".png", F + n + ".png.png"].find(x => fs.existsSync(x)); return { pass: !!f, note: f ? fs.statSync(f).size + " bytes" : "no file" }; });
+console.log(await tracks()); await shot("ko_title_1s", 1);
+const v = (await clips()).filter(x => x.tr === 0);
+for (const [t, val] of [[0.2, 100], [1.2, 125]]) await T(`줌 키프레임 ${t}초=${val}%`, "add_keyframe", { node_id: v[1].id, effect_name: "모션", property_name: "비율 조정", time_seconds: t, value: val });
+await T("키프레임 베지어", "set_keyframe_interpolation", { node_id: v[1].id, effect_name: "모션", property_name: "비율 조정", time_seconds: 0.2, interpolation: "bezier" }); console.log("   keyframes:", one(await raw("get_keyframes", { node_id: v[1].id, effect_name: "모션", property_name: "비율 조정" })));
+await raw("create_sequence_from_clips", { name: "TITLE_TEST", item_ids: [ID[2922]] }); await raw("set_sequence_display_format", { video_display_format: 107 }); await raw("set_sequence_resolution", { width: 1080, height: 1920 });
+await T("타이틀 2초에 배치", "add_title", { text: "무연그릴이면 냄새 걱정 없어요", track_index: 1, start_seconds: 2, duration_seconds: 3 }, async r => ({ pass: near(r.j?.appliedStartSeconds, 2), note: `applied start ${r.j?.appliedStartSeconds}` })); console.log(await tracks());
+await T("타이틀 폰트·크기·색", "add_title", { text: "초가공식품", track_index: 2, start_seconds: 6, duration_seconds: 2, font_family: "Apple SD Gothic Neo", font_size: 160, fill_color: "#FFE600" }); console.log(await tracks());
+await T("타이틀 위치", "add_title", { text: "아시나요?", track_index: 2, start_seconds: 8, duration_seconds: 1.5, position: { x: 0.5, y: 0.75 } }); console.log(await tracks());
+await shot("title_0_5s", 0.5); await shot("title_3s", 3); await shot("title_7s", 7); await shot("title_8_5s", 8.5);
+s.done();

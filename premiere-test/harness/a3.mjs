@@ -1,0 +1,12 @@
+import { suite, ROOT, FISH } from "./suite.mjs"; import fs from "node:fs";
+const s = await suite("A_project_import"); const { T, raw, unlock, seq } = s; await unlock();
+for (const b of ["04.인서트", "07.쇼츠폼"]) await T("빈 만들기 " + b, "create_bin", { name: b });
+const names = ["IMG_2934.MOV", "IMG_2922.MOV", "IMG_2925.MOV", "IMG_2931.MOV", "IMG_2938.MOV", "IMG_2940.MOV"];
+await T("원본 6개 가져오기(한글 경로)", "import_media", { file_paths: names.map(f => FISH + f), target_bin: "01.원본" }, async () => { const r = await raw("search_project_items", { name: "IMG_" }); const n = names.filter(f => r.x.includes(f)).length; return { pass: n === 6, note: n + "/6 visible in project" }; }, 90000);
+const it = await raw("search_project_items", { name: "IMG_" }); fs.writeFileSync(ROOT + "results/items.json", it.x); console.log("ITEMS", it.x.replace(/\s+/g, " ").slice(0, 900));
+const list = it.j?.items ?? it.j?.results ?? it.j ?? []; const id = n => { const x = list.find?.(i => i.name === n); return x?.nodeId ?? x?.id; };
+const ids = names.slice(0, 4).map(id); console.log("ids", ids);
+await T("원본으로 시퀀스 만들기", "create_sequence_from_clips", { name: "SHORT_TEST", item_ids: ids }, async () => { const q = await seq(); return { pass: !!q, note: JSON.stringify(q).slice(0, 200) }; });
+await T("9:16 세로(1080x1920)로 변경", "set_sequence_resolution", { width: 1080, height: 1920 }, async () => { const r = await raw("get_sequence_settings"); return { pass: /1080/.test(r.x) && /1920/.test(r.x), note: r.x.replace(/\s+/g, " ").slice(0, 200) }; });
+await T("프로젝트 저장", "save_project", {}, async () => { const f = ROOT + "project/MCP_기능점검.prproj"; const a = Date.now() - fs.statSync(f).mtimeMs; return { pass: a < 20000, note: `file saved ${Math.round(a / 1000)}s ago` }; });
+const q = await raw("get_full_sequence_info", { clip_limit: 50 }); fs.writeFileSync(ROOT + "results/seq0.json", q.x); console.log("SEQ", q.x.replace(/\s+/g, " ").slice(0, 2600)); s.done();

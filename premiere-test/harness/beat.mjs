@@ -1,0 +1,3 @@
+import { suite, ROOT } from "./suite.mjs"; const s = await suite("S_beats");
+for (const b of [120, 97]) { const r = await s.raw("detect_beats", { media_path: ROOT + `media/beat_${b}.wav` }, 40000); const j = r.j ?? {}; const t = (j.beats ?? j.beatTimes ?? j.beat_times ?? []).map(x => x.time ?? x.seconds ?? x.timeSeconds ?? x); const p = 60 / b; const e = t.map(x => { const k = (x - 0.3) / p; return Math.abs(k - Math.round(k)) * p * 1000; }); console.log(b, "BPM -> detected", j.bpm ?? j.tempo?.bpm, "conf", JSON.stringify(j.confidence), "beats", t.length, "max err ms", Math.max(...e).toFixed(0), "mean", (e.reduce((a, c) => a + c, 0) / e.length).toFixed(0)); if (!t.length) console.log(r.x.slice(0, 500)); }
+s.c.close?.();

@@ -1,0 +1,1 @@
+import { suite, ROOT } from "./suite.mjs"; const s = await suite("tmp_f1"); const { raw, unlock } = s; await unlock(); console.log("tone import", (await raw("import_fcp_xml", { path: ROOT + "media/xml/tone.xml", mode: "into_open_project" }, 60000)).ok); await unlock(); const r = await raw("save_project"); console.log("save", r.ok, r.ok ? "" : r.x.slice(0, 200)); s.c.close?.();

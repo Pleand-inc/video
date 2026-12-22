@@ -1,0 +1,4 @@
+import { suite, ROOT } from "./suite.mjs"; import { helpers } from "./lib.mjs"; import fs from "node:fs"; const s = await suite("L_patch_verify"); const { T, raw, unlock } = s; const { clips, pr } = helpers(raw); await unlock(); const F = ROOT + "exports/frames/";
+const qs = (await raw("list_sequences")).j.filter(x => x.name === "EN_TITLE"); console.log(qs.map(q => q.id));
+for (const [i, q] of qs.entries()) { await raw("set_active_sequence", { sequence_id: q.id }); const d0 = (await raw("get_sequence_settings")).x.match(/"videoDisplayFormat": (\d+)/)?.[1]; await raw("set_sequence_display_format", { video_display_format: 107 }); const f = `${F}chk_${i}_6s.png`; fs.rmSync(f, { force: true }); const r = await raw("export_frame", { output_path: f, time_seconds: 6 }); console.log(i, q.id, "display was", d0, pr((await clips()).filter(x => x.tr > 0)), "frame", r.ok); }
+s.done();
