@@ -272,7 +272,7 @@ Stage 2 mostly turns tested code into a tool:
 | Timing accuracy of Korean speech recognition on this Mac. The program and its model are installed only after approval | Stage 2 | one recording file per line |
 | Whether a trimmed iPhone clip keeps its rotation and timing | Stage 2 | keep the whole source file while the job runs |
 | Building a full, complex edit by code. The longest complex stretch built so far is 4.5 seconds | Stage 2 | add missing functions one at a time |
-| Whether the sandbox lets the engine reach Premiere on this Mac | Stage 1 | the engine's command runs outside the sandbox, with its own check on paths |
+| The sandbox blocks the folder through which the engine reaches Premiere, and it cannot start Premiere (seen on 2026-12-22) | Stage 1 | the user opens Premiere and either allows that one folder or lets the engine's command run outside the sandbox |
 | Comparing a project that a person changed with its plan | after Stage 4 | the person says what changed |
 | Which music a business account may use. The Instagram manager's notes mention a limit | Stage 3 | register only tracks with confirmed rights |
 
@@ -334,11 +334,21 @@ The harness reads the saved project first and does only what is missing.
 | Effect sounds in the bin `효과음`, nests in the bin `NEST` | move an item only when it is not there |
 | Volume of effect sounds, peak at -18 dB | leave a sound that is already near it. Otherwise set the peak (Normalize Max Peak to), and never lower by an amount (Adjust Gain by) |
 
+### How the setup is built
+
+`engine/setup/setup.mjs <work folder> --stages "1단계 콜아웃,2단계 페인"` makes the folders, bins, sequences and `01.원본`, copies `01.원본` to `02.[file name]_1`, and saves the project under its Korean name after Premiere has closed it. `check.py <work folder>` reads the saved file and compares it with this section.
+
+- Files directly in `1.원본` are the main camera. Files in a folder below it, such as `항공샷`, are the second camera.
+- The sync compares the sound of both cameras. A clip without a clear match goes after the end of the sequence and is reported.
+- An existing project is never opened or replaced.
+- Tried on 2026-12-22 with synthetic clips and without Premiere: two known offsets were found to the frame, and a clip that matches nothing was left unsynced. The part that drives Premiere has not run yet.
+
 ### Open
 
 - In one reference project every effect sound has a gain of -15 dB, which gives peaks other than -18 dB. The written rule holds: a peak of -18 dB. The editor is told of the difference, since it may show that their automation works in another way.
 - The request says "the table of each stage". The tables have not been received.
-- Not tested yet: camera sync, telling speech from noise, moving items between bins, a Korean project name.
+- Not tested yet: camera sync on real footage, telling speech from noise, moving items between bins, a Korean project name.
+- `07.쇼츠폼` stays empty unless a project that holds the guide is named with `--guide`.
 - How far the harness finishes a video beyond the first cut.
 
 ## 17. Sound effects

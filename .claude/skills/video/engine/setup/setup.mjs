@@ -1,0 +1,188 @@
+#!/usr/bin/env node
+/* Builds the editor's setup for one job: folders, project, bins, sequences and the synced footage.
+
+usage: setup.mjs <work folder> [--stages "1단계 콜아웃,2단계 페인"] [--guide <project with 07.쇼츠폼>] [--dry-run]
+
+The work folder is named like 26.12.17_[메타광고]닭가슴살 and holds the footage in 1.원본.
+Files directly in 1.원본 are the main camera (V1). Files in a folder below it are the second camera (V2).
+Never changes footage and never overwrites a project. Finish with check.py, which reads the saved project. */
+import fs from "node:fs";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { connect } from "../premiere/client.mjs";
+import { syncClips } from "./sync.mjs";
+
+const FOLDERS = ["1.원본", "2.프로젝트", "3.자료", "4.나레이션", "5.썸네일", "6.완성본"];
+const BINS = ["원본", "프로젝트", "자료", "효과음", "BGM", "NEST", "기타"];
+const STAGE_BIN = "장면 정리";
+const VIDEO = /\.(mov|mp4|m4v|mxf)$/i;
+const FPS = 60000 / 1001, DISPLAY_59_94 = 107;
+const FFPROBE = "/opt/homebrew/bin/ffprobe";
+
+const nfc = s => s.normalize("NFC");
+const stop = message => { console.error(message); process.exit(1); };
+const natural = (a, b) => nfc(a).localeCompare(nfc(b), "ko", { numeric: true });
+
+function options() {
+  const [folder, ...rest] = process.argv.slice(2);
+  if (!folder || folder.startsWith("--")) stop("usage: setup.mjs <work folder> [--stages a,b] [--guide project] [--dry-run]");
+  const value = name => { const i = rest.indexOf(name); return i < 0 ? null : rest[i + 1]; };
+  return { folder: path.resolve(folder), stages: (value("--stages") ?? "").split(",").map(s => nfc(s.trim())).filter(Boolean),
+    guide: value("--guide"), dry: rest.includes("--dry-run") };
+}
+
+function footage(folder) {
+  const root = path.join(folder, "1.원본"), main = [], second = [];
+  if (!fs.existsSync(root)) return { main, second };
+  for (const e of fs.readdirSync(root, { withFileTypes: true }).filter(e => !e.name.startsWith(".")).sort((a, b) => natural(a.name, b.name))) {
+    const full = path.join(root, e.name);
+    if (e.isFile() && VIDEO.test(e.name)) main.push({ path: full, bin: null });
+    if (e.isDirectory()) for (const n of fs.readdirSync(full).filter(n => VIDEO.test(n) && !n.startsWith(".")).sort(natural))
+      second.push({ path: path.join(full, n), bin: nfc(e.name) });
+  }
+  return { main, second };
+}
+
+function seconds(file) {
+  const r = spawnSync(FFPROBE, ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration", "-of", "csv=p=0", file], { encoding: "utf8" });
+  const value = parseFloat(r.stdout);
+  if (!(value > 0)) stop(`cannot read the length of ${file}`);
+  return value;
+}
+
+// Main clips run end to end. A second-camera clip sits over its main clip; one without a match goes after the end.
+function layout({ main, second }) {
+  const synced = syncClips(main.map(c => c.path), second.map(c => c.path));
+  const frame = s => Math.round(s * FPS), placed = [], notes = [];
+  // A second clip can start before its main clip, so leave room when it would fall before zero or on its neighbour.
+  let at = 0, busy = 0;
+  for (const c of main) {
+    const mine = synced.map((s, i) => ({ ...s, ...second[i] })).filter(s => s.matched && s.main === c.path).sort((a, b) => a.offset - b.offset);
+    if (mine.length) at = Math.max(at, busy - frame(mine[0].offset), -frame(mine[0].offset));
+    const length = Math.floor(seconds(c.path) * FPS);
+    placed.push({ ...c, track: 0, start: at, frames: length });
+    for (const s of mine) {
+      const start = at + frame(s.offset), frames = Math.floor(seconds(s.path) * FPS);
+      if (start < busy) { notes.push({ path: s.path, reason: "overlaps another clip of the second camera" }); s.skipped = true; continue; }
+      placed.push({ path: s.path, bin: s.bin, track: 1, start, frames, score: s.score });
+      busy = start + frames;
+    }
+    at += length;
+  }
+  let tail = Math.max(at, busy);
+  synced.forEach((s, i) => {
+    if (placed.some(p => p.path === s.path)) return;
+    const frames = Math.floor(seconds(s.path) * FPS);
+    placed.push({ path: s.path, bin: second[i].bin, track: 1, start: tail, frames, unsynced: true });
+    notes.push({ path: s.path, reason: s.reason ?? "overlaps another clip of the second camera" });
+    tail += frames;
+  });
+  return { placed, notes: notes.filter((n, i) => notes.findIndex(m => m.path === n.path) === i) };
+}
+
+function sequencesXml(names) {
+  const rate = "<rate><timebase>60</timebase><ntsc>TRUE</ntsc></rate>";
+  const text = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const video = `<video><format><samplecharacteristics>${rate}<width>1080</width><height>1920</height><pixelaspectratio>square</pixelaspectratio></samplecharacteristics></format>${"<track></track>".repeat(3)}</video>`;
+  const audio = `<audio><numOutputChannels>2</numOutputChannels><format><samplecharacteristics><depth>16</depth><samplerate>48000</samplerate></samplecharacteristics></format>${"<track></track>".repeat(3)}</audio>`;
+  return `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE xmeml><xmeml version="4">${names.map((n, i) =>
+    `<sequence id="s${i}"><name>${text(n)}</name><duration>0</duration>${rate}<media>${video}${audio}</media></sequence>`).join("")}</xmeml>`;
+}
+
+// Every item below a bin with its id, however the answer is nested.
+function itemsIn(data) {
+  const out = new Map();
+  const walk = o => {
+    if (!o || typeof o !== "object") return;
+    const id = o.nodeId ?? o.id;
+    if (typeof o.name === "string" && id) out.set(nfc(o.name), id);
+    Object.values(o).forEach(walk);
+  };
+  walk(data);
+  return out;
+}
+
+async function build(job) {
+  const p = await connect();
+  try {
+    await p.unlock();
+    await p.ask("create_project", { path: job.working });
+    await p.unlock();
+    const open = await p.ask("get_project_info");
+    if (!nfc(open.text).includes(path.basename(job.working))) throw new Error(`the new project did not open: ${open.text.slice(0, 300)}`);
+
+    for (const name of BINS) await p.must("create_bin", { name });
+    for (const name of [...new Set(job.clips.map(c => c.bin).filter(Boolean))]) await p.must("create_bin", { name, parent_bin: "원본" });
+    for (const bin of [...new Set(job.clips.map(c => c.bin))])
+      await p.must("import_media", { file_paths: job.clips.filter(c => c.bin === bin).map(c => c.path), target_bin: bin ?? "원본" }, 300_000);
+
+    const xml = path.join(job.temp, "sequences.xml");
+    fs.writeFileSync(xml, sequencesXml(job.sequences));
+    await p.must("import_fcp_xml", { path: xml, mode: "into_open_project", target_bin: "프로젝트" }, 120_000);
+    const sequences = async () => new Map((await p.must("list_sequences")).map(s => [nfc(s.name), s.id]));
+    let ids = await sequences();
+    const absent = job.sequences.filter(n => !ids.has(n));
+    if (absent.length) throw new Error(`Premiere did not make these sequences: ${absent.join(", ")}`);
+
+    await p.must("set_active_sequence", { sequence_id: ids.get("01.원본") });
+    await p.must("set_sequence_display_format", { video_display_format: DISPLAY_59_94 });
+    const items = itemsIn(await p.must("get_bin_contents", { bin_id: "원본", recursive: true }));
+    for (const c of job.clips) {
+      const id = items.get(nfc(path.basename(c.path)));
+      if (!id) throw new Error(`not in the bin 원본: ${c.path}`);
+      await p.must("overwrite_clip", { item_id: id, start_seconds: c.start / FPS, track_index: c.track, audio_track_index: c.track });
+    }
+    // 02 starts as a copy of 01 and is cut down to speech afterwards.
+    await p.must("duplicate_sequence", { sequence_id: ids.get("01.원본") });
+    const before = new Set(ids.values());
+    const copy = (await p.must("list_sequences")).find(s => !before.has(s.id));
+    if (!copy) throw new Error("01.원본 was not copied");
+    await p.must("rename_project_item", { item_id: copy.id, new_name: job.speech });
+
+    if (job.guide) {
+      const from = job.guide; // the guide sequence is copied with its graphics
+      const listed = spawnSync("python3", ["-I", path.join(import.meta.dirname, "check.py"), "--sequence-id", from, "07.쇼츠폼"], { encoding: "utf8" });
+      if (listed.status !== 0) throw new Error(`no 07.쇼츠폼 in ${from}: ${listed.stderr}`);
+      await p.must("import_sequences", { project_path: from, sequence_ids: [listed.stdout.trim()] }, 120_000);
+    }
+    ids = await sequences();
+    await p.must("move_items_to_bin", { item_ids: [ids.get(job.speech), ...(job.guide ? [ids.get("07.쇼츠폼")] : [])], target_bin: "프로젝트" });
+    if (job.stageSequences.length) {
+      await p.must("create_bin", { name: STAGE_BIN, parent_bin: "프로젝트" });
+      await p.must("move_items_to_bin", { item_ids: job.stageSequences.map(n => ids.get(n)), target_bin: STAGE_BIN });
+    }
+    await p.must("save_project");
+    await p.must("close_project", { save_first: true });
+  } finally { p.close(); }
+}
+
+async function main() {
+  const o = options();
+  if (!fs.existsSync(o.folder)) stop(`no such folder: ${o.folder}`);
+  if (/\/Library\/CloudStorage\//.test(o.folder)) stop("the work folder is in the shared Drive, which is read only for the harness; use a folder on this Mac");
+  const name = nfc(path.basename(o.folder)).replace(/^\d{2,4}\.\d{1,2}\.\d{1,2}[_ ]*/, "");
+  const target = path.join(o.folder, "2.프로젝트", `${name}_1.prproj`);
+  if (fs.existsSync(target)) stop(`the project exists and is left alone: ${target}`);
+
+  const made = FOLDERS.filter(f => !fs.existsSync(path.join(o.folder, f)));
+  if (!o.dry) made.forEach(f => fs.mkdirSync(path.join(o.folder, f)));
+  const found = footage(o.folder);
+  if (!found.main.length) stop(`${made.length} folders ${o.dry ? "would be" : "were"} made. Put the footage into 1.원본 and run this again.`);
+  const { placed, notes } = layout(found);
+  const speech = `02.${name}_1`, stageSequences = o.stages.map(s => `${s}_1`);
+  const fixed = ["01.원본", "03.버리는컷", "04.인서트", "05.인트로", "06.자료", ...(o.guide ? [] : ["07.쇼츠폼"])];
+  const plan = { name, project: target, folders_made: made, stages: stageSequences, speech, guide: !!o.guide,
+    clips: placed.map(c => ({ file: path.relative(o.folder, c.path), track: c.track + 1, start: c.start, frames: c.frames, ...(c.score && { score: c.score }), ...(c.unsynced && { unsynced: true }) })), notes };
+  if (o.dry) { console.log(JSON.stringify(plan, null, 1)); return; }
+
+  const temp = fs.mkdtempSync(path.join(process.env.TMPDIR ?? "/tmp", "setup-"));
+  // Premiere's tool takes a Korean project name for a failure, so the project gets its name after it is closed.
+  const working = path.join(o.folder, "2.프로젝트", `setup_${process.pid}.prproj`);
+  await build({ working, temp, clips: placed, sequences: [...fixed, ...stageSequences], stageSequences, speech, guide: o.guide && path.resolve(o.guide) });
+  fs.renameSync(working, target);
+  fs.writeFileSync(path.join(o.folder, "2.프로젝트", "setup.json"), JSON.stringify(plan, null, 1));
+  console.log(`made ${target}\n${placed.length} clips, ${notes.length} not synced`);
+  notes.forEach(n => console.log(`  not synced: ${path.basename(n.path)}: ${n.reason}`));
+}
+
+main().catch(e => stop(`stopped: ${e.message}`));
