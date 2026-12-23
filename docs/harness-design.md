@@ -345,15 +345,17 @@ The harness reads the saved project first and does only what is missing.
 - Tried on 2026-12-22 on four real camera pairs of the chicken job, against the editor's own sync: all four found, at most 0.5 frame away. With the right main clip taken away, none was matched to a wrong one. The first version passed on synthetic clips and matched none of the real ones, so a change to the sync is tested on real sound.
 - The limits for a match were set on these same four pairs. Compare them with the editor's sync again on the next real job.
 - The long-clip case was tried on real sound cut into takes, not on a real long clip.
-- The part that drives Premiere has not run yet.
-- Real footage differs from camera to camera: the main camera gave H.264 at about 60 frames per second, the second one HEVC in HDR (HLG) at about 30, all stored on their side. How Premiere shows the HDR clips beside the others is not checked yet.
+- Built in Premiere on 2026-12-23 from the four real camera pairs. `check.py` found folders, bins, sequences, clip places and the Korean project name as this section asks. The editor has not confirmed it yet.
+- Every sequence gets the editor's colour settings (`tone.py`), which all 20 sequences of the editor's project hold. Without automatic tone mapping the HDR clips of the second camera turned white.
+- Setup stops when any project is open in Premiere, so it never works beside a person.
+- Real footage differs from camera to camera: the main camera gave H.264 at about 60 frames per second, the second one HEVC in HDR (HLG) at about 30, all stored on their side.
 - Footage that is only online in Drive cannot be read by commands of Claude Code, which run with automatic downloads turned off. The user allowed it once, for eight files. The harness needs a decided way for this before a real job.
 
 ### Open
 
 - In one reference project every effect sound has a gain of -15 dB, which gives peaks other than -18 dB. The written rule holds: a peak of -18 dB. The editor is told of the difference, since it may show that their automation works in another way.
 - The request says "the table of each stage". The tables have not been received.
-- Not tested yet: telling speech from noise, moving items between bins, a Korean project name.
+- Not tested yet: telling speech from noise.
 - `07.쇼츠폼` stays empty unless a project that holds the guide is named with `--guide`.
 - How far the harness finishes a video beyond the first cut.
 

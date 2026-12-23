@@ -32,7 +32,10 @@ class Project:
         def walk(node, path):
             for link in node.findall(".//Items/Item"):
                 item = self.ref(link)
-                name = nfc(item.findtext(".//ProjectItem/Name"))
+                # After a rename the item keeps its old name in the file, and Premiere writes the new one to the master clip.
+                # The editor's own project shows the same for renamed sequences.
+                master = self.ref(item.find("MasterClip"))
+                name = nfc(master.findtext("Name") if master is not None else item.findtext(".//ProjectItem/Name"))
                 if item.tag == "BinProjectItem":
                     bins.append(path + (name,))
                     walk(item, path + (name,))
@@ -49,6 +52,12 @@ class Project:
             group = self.ref(link)
             if group is not None and group.tag == "VideoTrackGroup":
                 return group.findtext(".//FrameRect"), int(group.findtext(".//FrameRate"))
+
+    def tone_mapped(self, sequence):
+        for link in sequence.findall(".//TrackGroup/Second"):
+            group = self.ref(link)
+            if group is not None and group.tag == "VideoTrackGroup":
+                return json.loads(group.findtext("ColorManagementSettings") or "{}").get("autoToneMapEnabled") is True
 
     def clips(self, sequence, kind):
         """(track, start frame, end frame, name) of every clip on the video or audio tracks."""
@@ -97,6 +106,7 @@ def check(folder):
         if n in found:
             rect, rate = p.picture(found[n])
             say(rect == "0,0,1080,1920" and rate == FRAME, f"{n}: picture {rect}, {TICKS / rate:.3f} frames per second")
+            say(p.tone_mapped(found[n]), f"{n}: automatic tone mapping is off, so HDR clips turn white")
         else:
             faults.append(f"no sequence {n}")
 

@@ -59,11 +59,14 @@ export async function connect() {
     if (!r.ok) throw new Error(`${name} failed: ${r.text.replace(/\s+/g, " ").slice(0, 500)}`);
     return r.data ?? r.text;
   };
-  // After an uncertain edit the server refuses further edits until its state is read and acknowledged.
-  const unlock = async () => {
-    const state = (await ask("inspect_operation_recovery", { backend: "cep" })).data;
-    if (!state?.recoveryRequired) return false;
-    await must("acknowledge_operation_recovery", { backend: "cep", expected_recovery_revision: state.recoveryRevision });
+  // After an uncertain edit the server refuses further edits until someone has looked at the project.
+  // "review" does that: it reads the project and throws when the edit did not end as intended.
+  const unlock = async review => {
+    const state = await must("inspect_operation_recovery", { backend: "cep" });
+    if (!state.recoveryRequired) return false;
+    await review();
+    await must("acknowledge_operation_recovery", { backend: "cep", expected_recovery_revision: state.recoveryRevision,
+      expected_host_state_revision: state.hostStateRevision, reviewed: true });
     return true;
   };
   return { ask, must, unlock, close: () => server.kill() };

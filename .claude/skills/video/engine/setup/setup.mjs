@@ -123,11 +123,18 @@ function itemsIn(data) {
 async function build(job) {
   const p = await connect();
   try {
-    await p.unlock();
+    // Work in Premiere only when nobody else does.
+    const before = await p.ask("get_project_info");
+    if (before.ok) throw new Error(`a project is open in Premiere: ${before.data?.path}. Save and close it, then run this again.`);
+    if (!/NO_PROJECT_OPEN/.test(before.text)) throw new Error(`Premiere does not answer as expected: ${before.text.slice(0, 300)}`);
+    // The tool reports a failure when the path holds Korean, though the project is made. So look, and do not trust the answer.
+    const isNewAndEmpty = async () => {
+      const now = await p.ask("get_project_info");
+      if (!now.ok || nfc(now.data.path) !== nfc(job.working) || now.data.numItems !== 0) throw new Error(`the new project did not open: ${now.text.slice(0, 300)}`);
+    };
     await p.ask("create_project", { path: job.working });
-    await p.unlock();
-    const open = await p.ask("get_project_info");
-    if (!nfc(open.text).includes(path.basename(job.working))) throw new Error(`the new project did not open: ${open.text.slice(0, 300)}`);
+    await isNewAndEmpty();
+    await p.unlock(isNewAndEmpty);
 
     for (const name of BINS) await p.must("create_bin", { name });
     for (const name of [...new Set(job.clips.map(c => c.bin).filter(Boolean))]) await p.must("create_bin", { name, parent_bin: "원본" });
@@ -152,8 +159,8 @@ async function build(job) {
     }
     // 02 starts as a copy of 01 and is cut down to speech afterwards.
     await p.must("duplicate_sequence", { sequence_id: ids.get("01.원본") });
-    const before = new Set(ids.values());
-    const copy = (await p.must("list_sequences")).find(s => !before.has(s.id));
+    const known = new Set(ids.values());
+    const copy = (await p.must("list_sequences")).find(s => !known.has(s.id));
     if (!copy) throw new Error("01.원본 was not copied");
     await p.must("rename_project_item", { item_id: copy.id, new_name: job.speech });
 
@@ -197,6 +204,8 @@ async function main() {
   // Premiere's tool takes a Korean project name for a failure, so the project gets its name after it is closed.
   const working = path.join(o.folder, "2.프로젝트", `setup_${process.pid}.prproj`);
   await build({ working, temp, clips: placed, sequences: [...fixed, ...stageSequences], stageSequences, speech, guide: o.guide && path.resolve(o.guide) });
+  const tone = spawnSync("python3", ["-I", path.join(import.meta.dirname, "tone.py"), working], { encoding: "utf8" });
+  if (tone.status !== 0) throw new Error(`the colour settings were not applied to ${working}: ${tone.stderr}`);
   fs.renameSync(working, target);
   fs.writeFileSync(path.join(o.folder, "2.프로젝트", "setup.json"), JSON.stringify(plan, null, 1));
   console.log(`made ${target}\n${placed.length} clips, ${notes.length} not synced`);
