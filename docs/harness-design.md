@@ -334,6 +334,17 @@ The harness reads the saved project first and does only what is missing.
 | Effect sounds in the bin `효과음`, nests in the bin `NEST` | move an item only when it is not there |
 | Volume of effect sounds, peak at -18 dB | leave a sound that is already near it. Otherwise set the peak (Normalize Max Peak to), and never lower by an amount (Adjust Gain by) |
 
+### Colour correction
+
+The user's rule of 2026-12-23.
+
+- No colour correction during setup. No clip and no sequence gets a colour effect there.
+- Colour correction is the last stage of an edit, after cuts, captions and effects.
+- It is done only on an adjustment layer above the footage, never on the clip itself. With the footage on V1, the adjustment layer goes on V2.
+- When V2 already holds the second camera or anything else, the layer goes on a free track directly above the footage and below captions and title cards. This line is the harness's reading of the rule; the user has not confirmed it.
+- `tone.py` is not a correction. It copies the sequence setting that the editor's own sequences hold, and without it HDR clips turn white.
+- Not built yet. The tested route is `TEMPLATE.prproj`, `import_sequences` and `overwrite_clip`, since `add_adjustment_layer` fails.
+
 ### How the setup is built
 
 `engine/setup/setup.mjs <work folder> --stages "1단계 콜아웃,2단계 페인"` makes the folders, bins, sequences and `01.원본`, copies `01.원본` to `02.[file name]_1`, and saves the project under its Korean name after Premiere has closed it. `check.py <work folder>` reads the saved file and compares it with this section.
