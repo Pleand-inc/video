@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /* Builds the editor's setup for one job: folders, project, bins, sequences and the synced footage.
 
-usage: setup.mjs <work folder> [--stages "1단계 콜아웃,2단계 페인"] [--guide <project with 07.쇼츠폼>] [--dry-run]
+usage: setup.mjs <work folder> [--topics "1단계 콜아웃,2단계 페인"] [--dry-run]
+
+--topics is only for footage of several videos shot at once. Each topic then gets its own first cut in the bin 장면 정리.
 
 The work folder is named like 26.12.17_[메타광고]닭가슴살 and holds the footage in 1.원본.
 Files directly in 1.원본 are the main camera (V1). Files in a folder below it are the second camera (V2).
@@ -14,7 +16,7 @@ import { syncClips } from "./sync.mjs";
 
 const FOLDERS = ["1.원본", "2.프로젝트", "3.자료", "4.나레이션", "5.썸네일", "6.완성본"];
 const BINS = ["원본", "프로젝트", "자료", "효과음", "BGM", "NEST", "기타"];
-const STAGE_BIN = "장면 정리";
+const TOPIC_BIN = "장면 정리", GUIDE = "07.쇼츠폼";
 const VIDEO = /\.(mov|mp4|m4v|mxf)$/i;
 const FPS = 60000 / 1001, DISPLAY_59_94 = 107;
 const FFPROBE = "/opt/homebrew/bin/ffprobe";
@@ -25,10 +27,12 @@ const natural = (a, b) => nfc(a).localeCompare(nfc(b), "ko", { numeric: true });
 
 function options() {
   const [folder, ...rest] = process.argv.slice(2);
-  if (!folder || folder.startsWith("--")) stop("usage: setup.mjs <work folder> [--stages a,b] [--guide project] [--dry-run]");
+  if (!folder || folder.startsWith("--")) stop("usage: setup.mjs <work folder> [--topics a,b] [--dry-run]");
+  const unknown = rest.find((a, i) => !["--topics", "--dry-run"].includes(a) && rest[i - 1] !== "--topics");
+  if (unknown) stop(`unknown option: ${unknown}`);
   const value = name => { const i = rest.indexOf(name); return i < 0 ? null : rest[i + 1]; };
-  return { folder: path.resolve(folder), stages: (value("--stages") ?? "").split(",").map(s => nfc(s.trim())).filter(Boolean),
-    guide: value("--guide"), dry: rest.includes("--dry-run") };
+  return { folder: path.resolve(folder), topics: (value("--topics") ?? "").split(",").map(s => nfc(s.trim())).filter(Boolean),
+    dry: rest.includes("--dry-run") };
 }
 
 function footage(folder) {
@@ -164,17 +168,13 @@ async function build(job) {
     if (!copy) throw new Error("01.원본 was not copied");
     await p.must("rename_project_item", { item_id: copy.id, new_name: job.speech });
 
-    if (job.guide) {
-      const from = job.guide; // the guide sequence is copied with its graphics
-      const listed = spawnSync("python3", ["-I", path.join(import.meta.dirname, "check.py"), "--sequence-id", from, "07.쇼츠폼"], { encoding: "utf8" });
-      if (listed.status !== 0) throw new Error(`no 07.쇼츠폼 in ${from}: ${listed.stderr}`);
-      await p.must("import_sequences", { project_path: from, sequence_ids: [listed.stdout.trim()] }, 120_000);
-    }
+    await p.must("import_sequences", { project_path: job.guide.project, sequence_ids: [job.guide.id] }, 120_000);
     ids = await sequences();
-    await p.must("move_items_to_bin", { item_ids: [ids.get(job.speech), ...(job.guide ? [ids.get("07.쇼츠폼")] : [])], target_bin: "프로젝트" });
-    if (job.stageSequences.length) {
-      await p.must("create_bin", { name: STAGE_BIN, parent_bin: "프로젝트" });
-      await p.must("move_items_to_bin", { item_ids: job.stageSequences.map(n => ids.get(n)), target_bin: STAGE_BIN });
+    if (!ids.has(GUIDE)) throw new Error(`${GUIDE} was not imported`);
+    await p.must("move_items_to_bin", { item_ids: [ids.get(job.speech), ids.get(GUIDE)], target_bin: "프로젝트" });
+    if (job.topicCuts.length) {
+      await p.must("create_bin", { name: TOPIC_BIN, parent_bin: "프로젝트" });
+      await p.must("move_items_to_bin", { item_ids: job.topicCuts.map(n => ids.get(n)), target_bin: TOPIC_BIN });
     }
     await p.must("save_project");
     await p.must("close_project", { save_first: true });
@@ -194,19 +194,27 @@ async function main() {
   const found = footage(o.folder);
   if (!found.main.length) stop(`${made.length} folders ${o.dry ? "would be" : "were"} made. Put the footage into 1.원본 and run this again.`);
   const { placed, notes } = layout(found);
-  const speech = `02.${name}_1`, stageSequences = o.stages.map(s => `${s}_1`);
-  const fixed = ["01.원본", "03.버리는컷", "04.인서트", "05.인트로", "06.자료", ...(o.guide ? [] : ["07.쇼츠폼"])];
-  const plan = { name, project: target, folders_made: made, stages: stageSequences, speech, guide: !!o.guide,
+  const speech = `02.${name}_1`, topicCuts = o.topics.map(s => `${s}_1`);
+  const firstCuts = topicCuts.length ? topicCuts : [`02.${name}_2`];
+  const empty = ["01.원본", ...firstCuts, "03.버리는컷", "04.인서트", "05.인트로", "06.자료"];
+  const plan = { name, project: target, folders_made: made, topics: topicCuts, speech,
     clips: placed.map(c => ({ file: path.relative(o.folder, c.path), track: c.track + 1, start: c.start, frames: c.frames, ...(c.score && { score: c.score }), ...(c.unsynced && { unsynced: true }) })), notes };
   if (o.dry) { console.log(JSON.stringify(plan, null, 1)); return; }
 
   const temp = fs.mkdtempSync(path.join(process.env.TMPDIR ?? "/tmp", "setup-"));
+  const guide = { project: path.join(temp, "guide.prproj") };
+  const made07 = spawnSync("python3", ["-I", path.join(import.meta.dirname, "guide.py"), guide.project], { encoding: "utf8" });
+  if (made07.status !== 0) throw new Error(`${GUIDE} was not made: ${made07.stderr}`);
+  guide.id = made07.stdout.trim();
   // Premiere's tool takes a Korean project name for a failure, so the project gets its name after it is closed.
   const working = path.join(o.folder, "2.프로젝트", `setup_${process.pid}.prproj`);
-  await build({ working, temp, clips: placed, sequences: [...fixed, ...stageSequences], stageSequences, speech, guide: o.guide && path.resolve(o.guide) });
+  await build({ working, temp, clips: placed, sequences: empty, topicCuts, speech, guide });
   const tone = spawnSync("python3", ["-I", path.join(import.meta.dirname, "tone.py"), working], { encoding: "utf8" });
   if (tone.status !== 0) throw new Error(`the colour settings were not applied to ${working}: ${tone.stderr}`);
   fs.renameSync(working, target);
+  // Premiere keeps its search index beside the project, under the same name.
+  const index = f => f.replace(/prproj$/, "prin");
+  if (fs.existsSync(index(working))) fs.renameSync(index(working), index(target));
   fs.writeFileSync(path.join(o.folder, "2.프로젝트", "setup.json"), JSON.stringify(plan, null, 1));
   console.log(`made ${target}\n${placed.length} clips, ${notes.length} not synced`);
   notes.forEach(n => console.log(`  not synced: ${path.basename(n.path)}: ${n.reason}`));

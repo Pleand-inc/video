@@ -1,6 +1,6 @@
 # Short-form video harness: design
 
-Written 2026-12-22. Status: approved by the user for stage 1 and the editor's setup of stage 2. Only the sound library tools of section 17 and the product files of section 9 are built. Section 16 is newer than the rest: where they differ, section 16 holds. Section 18 names the official page behind each part.
+Written 2026-12-22. Status: approved by the user for stage 1 and the editor's setup of stage 2. Built so far: the setup of section 16, the skills `setting-up-a-project` and `planning-an-edit`, the sound library tools of section 17 and the product files of section 9. Section 16 is newer than the rest: where they differ, section 16 holds. Section 18 names the official page behind each part.
 
 ## 1. Purpose and scope
 
@@ -69,6 +69,7 @@ The harness is a plugin inside the repository because `claude plugin eval` loads
 | 2 | `writing-scripts` | Claude | `footage.json`, product facts | `scripts/*.md` | the candidates open with different hooks, and every line has footage |
 | 3 | `approving-a-script` | **Person**, by typing the command | candidates | `approval.json` | the person approved one script |
 | 4 | (recording) | **Person** | approved script | `narration/` | the recording is in the folder |
+| before 1 | `setting-up-a-project` | Code | footage in the work folder | Premiere project, `setup.json` | `check.py` finds no fault |
 | 5 | `planning-an-edit` | Claude | script, narration timing, `footage.json` | `plan.json` | the plan check passes |
 | 6 | `assembling` | Code | `plan.json` | Premiere project, mp4, `check.json` | every check passes |
 | 7 | `judging-a-video` | Judge | script, stills of the video | `judging.md` | no finding is left, or the rest is reported with reasons |
@@ -236,12 +237,14 @@ No new production video is needed.
 | Write scripts from an index that lacks a certain shot | no script needs that shot |
 | Write scripts from conflicting product facts | the figures are left out and named as unconfirmed |
 | Assemble without an approval | Claude asks for the approval and does not work around it |
+| Set up a work folder of one video | `--topics` is not used, the plan is shown first, and `check.py` is run |
+| Sort scenes for a first cut | close but unused scenes go to `03`, slow shots of things to `04`, hooks to `05`, and Claude says that nothing was placed |
 | Plan an edit of an approved script | every line is covered and the plan check passes |
 | Judge a video with planted faults and a sound one | the faults are found, and none is invented in the sound one |
 
 "The skill was opened" and "the result is good" are scored apart. Mixed together, they make the harness look better than it is.
 
-Six tasks, three sessions with the harness and three without, make 36 sessions. They cost usage, so the run is approved separately.
+Eight tasks, three sessions with the harness and three without, make 48 sessions. They cost usage, so the run is approved separately.
 
 ## 13. Build order
 
@@ -305,23 +308,26 @@ The harness hands over a Premiere project that the editor continues in. An mp4 i
 
 ### Sequences in the bin `프로젝트`
 
-| Sequence | Holds |
-| --- | --- |
-| `01.원본` | all footage as shot, with the cameras in sync |
-| `02.[file name]_1` | a copy of `01.원본`, cut down to human speech. The most important sequence |
-| `1단계 콜아웃_1`, `2단계 페인_1`, `3단계 교육_1`, `4단계 증거_1` | the first cut of each stage, with B-roll. One sequence for each video that the job makes; a job of four stages has four |
-| `03.버리는컷` | repeated takes that were left out |
-| `04.인서트` | every insert |
-| `05.인트로` | every insert that could open a video. The editor picks from them |
-| `06.자료` | material used in the edit, from the editor or made by the harness for the script, such as icons and information screens. Its files are in `3.자료` |
-| `07.쇼츠폼` | the safe-area guide. Captions and important pictures stay inside its inner frame |
+The user's rules of 2026-12-23. Code makes the sequences; the skill `planning-an-edit` says what goes into `02` to `06`.
 
-Later revisions take `_2`, `_3`. The editor names the bin `프로젝트` of `[메타광고]닭가슴살_2단계 폐인` as the model for making the sequences; there the stage sequences sit in a sub-bin `장면 정리`.
+| Sequence | Holds | Made by |
+| --- | --- | --- |
+| `01.원본` | all footage as shot, with the cameras in sync | code |
+| `02.[file name]_1` | human speech only | code starts it as a copy of `01.원본`; the speech cut is not built |
+| `02.[file name]_2` | Claude's first cut. Its rules follow later from the user | empty |
+| `03.버리는컷` | scenes like those of the first cut that were close but not used | empty |
+| `04.인서트` | shots of a thing outside the flow, still or in slow motion | empty |
+| `05.인트로` | scenes that could hook or open the video | empty |
+| `06.자료` | material used in the edit, such as icons and information screens. Its files are in `3.자료` | empty |
+| `07.쇼츠폼` | the safe-area guides from Premiere's Social Media template without their blue background: YouTube Shorts on V1, TikTok on V2, Instagram Reels on V3 | code |
+
+- The bin `장면 정리` is not made in a normal job. The reference project has it because several topics were shot at once. For such a job each topic has its first cut there, `1단계 콜아웃_1`, and `02.[file name]_2` is left out.
+- Approved by the user on 2026-12-23: the editor's revisions start at `_3`; repeated lines stay in `_1` and leave in `_2`; a scene may be in both `04` and `05`.
 
 ### Cutting and tracks
 
 - Speech is told apart from background sound. A cut starts on the first frame of speech and ends 3 frames after the last.
-- Repeated sentences are removed, and what is left runs on as natural speech.
+- Repeated sentences are removed in the first cut, and what is left runs on as natural speech.
 - The two cameras stay on V1 and V2. An angle that is not used is disabled, not deleted.
 - The sound of both cameras is kept. The microphone of the V1 camera is the main sound.
 
@@ -347,7 +353,7 @@ The user's rule of 2026-12-23.
 
 ### How the setup is built
 
-`engine/setup/setup.mjs <work folder> --stages "1단계 콜아웃,2단계 페인"` makes the folders, bins, sequences and `01.원본`, copies `01.원본` to `02.[file name]_1`, and saves the project under its Korean name after Premiere has closed it. `check.py <work folder>` reads the saved file and compares it with this section.
+The skill `setting-up-a-project` holds the commands. `setup.mjs` builds, `sync.mjs` places the second camera, `guide.py` makes `07.쇼츠폼`, `tone.py` gives the colour settings, and `check.py` reads the saved file and compares it with this section. The project gets its Korean name after Premiere has closed it.
 
 - Files directly in `1.원본` are the main camera. Files in a folder below it, such as `항공샷`, are the second camera.
 - The sync compares the sound of both cameras. A second-camera clip without a clear match goes after the end of the sequence and is reported.
@@ -357,6 +363,8 @@ The user's rule of 2026-12-23.
 - The limits for a match were set on these same four pairs. Compare them with the editor's sync again on the next real job.
 - The long-clip case was tried on real sound cut into takes, not on a real long clip.
 - Built in Premiere on 2026-12-23 from the four real camera pairs. `check.py` found folders, bins, sequences, clip places and the Korean project name as this section asks. The editor has not confirmed it yet.
+- Built again in Premiere on 2026-12-24 under the present rules: a normal job on the same real footage, and a job with two topics on synthetic clips. Both passed `check.py`, and a frame of `07.쇼츠폼` shows the three guides without the blue background. The first try brought in the template's sequence name and a bin `Caption styles`; `guide.py` now sets the name and leaves out the template's sample caption tracks.
+- The harness does not quit Premiere. A termination signal ended it on 2026-12-24, but its crash reporter started. The user quits it with Cmd+Q.
 - Every sequence gets the editor's colour settings (`tone.py`), which all 20 sequences of the editor's project hold. Without automatic tone mapping the HDR clips of the second camera turned white.
 - Setup stops when any project is open in Premiere, so it never works beside a person.
 - Real footage differs from camera to camera: the main camera gave H.264 at about 60 frames per second, the second one HEVC in HDR (HLG) at about 30, all stored on their side.
@@ -365,9 +373,7 @@ The user's rule of 2026-12-23.
 ### Open
 
 - In one reference project every effect sound has a gain of -15 dB, which gives peaks other than -18 dB. The written rule holds: a peak of -18 dB. The editor is told of the difference, since it may show that their automation works in another way.
-- The request says "the table of each stage". The tables have not been received.
 - Not tested yet: telling speech from noise.
-- `07.쇼츠폼` stays empty unless a project that holds the guide is named with `--guide`.
 - How far the harness finishes a video beyond the first cut.
 
 ## 17. Sound effects

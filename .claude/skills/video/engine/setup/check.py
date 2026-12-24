@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Read a saved Premiere project and compare it with the editor's setup and with setup.json.
 
-usage: check.py <work folder>                      exit 0 when everything matches
-       check.py --sequence-id <project> <name>     print the id of one sequence
+usage: check.py <work folder>       exit 0 when everything matches
 
 It reads the file and not Premiere, so a tool that only claimed success is found out.
 """
@@ -96,13 +95,16 @@ def check(folder):
     say(not loose, f"items outside every bin: {loose}")
 
     fixed = ["01.원본", f"02.{name}_1", "03.버리는컷", "04.인서트", "05.인트로", "06.자료", "07.쇼츠폼"]
+    topics = [nfc(t) for t in plan["topics"]]
+    fixed += [] if topics else [f"02.{name}_2"]
     in_bin = sorted(n for path, n in items if path == ("프로젝트",))
     say(in_bin == sorted(fixed), f"in the bin 프로젝트: {in_bin}")
-    stages = sorted(n for path, n in items if path == ("프로젝트", "장면 정리"))
-    say(stages == sorted(map(nfc, plan["stages"])), f"stage sequences: {stages}")
+    say((("프로젝트", "장면 정리") in bins) == bool(topics), "the bin 장면 정리 belongs only to a job with several topics")
+    cuts = sorted(n for path, n in items if path == ("프로젝트", "장면 정리"))
+    say(cuts == sorted(topics), f"in the bin 장면 정리: {cuts}")
 
     found = p.sequences()
-    for n in fixed + [nfc(s) for s in plan["stages"]]:
+    for n in fixed + topics:
         if n in found:
             rect, rate = p.picture(found[n])
             say(rect == "0,0,1080,1920" and rate == FRAME, f"{n}: picture {rect}, {TICKS / rate:.3f} frames per second")
@@ -110,7 +112,10 @@ def check(folder):
         else:
             faults.append(f"no sequence {n}")
 
-    footage = {(nfc(os.path.dirname(c["file"])).split("/")[1:], nfc(os.path.basename(c["file"])))[1] for c in plan["clips"]}
+    guides = p.clips(found["07.쇼츠폼"], "Video") if "07.쇼츠폼" in found else []
+    say([(g[0], g[3]) for g in guides] == [(1, "youtube"), (2, "tiktok"), (3, "instagram")], f"07.쇼츠폼 holds {guides}")
+
+    footage = {nfc(os.path.basename(c["file"])) for c in plan["clips"]}
     in_footage = {n for path, n in items if path[:1] == ("원본",)}
     say(in_footage == footage, f"footage in the bin 원본 differs: {sorted(in_footage ^ footage)}")
     want = sorted((c["track"], c["start"], c["start"] + c["frames"], nfc(os.path.basename(c["file"]))) for c in plan["clips"])
@@ -125,12 +130,6 @@ def check(folder):
 
 
 def main():
-    if len(sys.argv) == 4 and sys.argv[1] == "--sequence-id":
-        found = Project(sys.argv[2]).sequences().get(nfc(sys.argv[3]))
-        if found is None:
-            sys.exit(f"no sequence {sys.argv[3]}")
-        print(found.get("ObjectUID"))
-        return
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     faults = check(sys.argv[1])

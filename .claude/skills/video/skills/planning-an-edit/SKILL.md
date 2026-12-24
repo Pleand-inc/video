@@ -1,0 +1,31 @@
+---
+name: planning-an-edit
+description: Decides what goes into each sequence of a Clevery short-form video - the speech cut, the first cut, spare takes, inserts and intro candidates - and how colour is corrected. Use when planning or making a first cut, sorting scenes, or when the user says "컷편집", "1차 컷", "인서트 골라줘", "인트로 골라줘", "버리는 컷", "색 보정".
+---
+
+# Planning an edit
+
+Pace, order and look are your creative choice. Never take them from an existing video. What each sequence holds is fixed.
+
+| Sequence | What goes in |
+| --- | --- |
+| `02.[name]_1` | Human speech only, from `01.원본`. A cut starts on the first frame of speech, with none before it, and ends 3 frames after the last. Repeated lines stay, so another take can still be chosen |
+| `02.[name]_2` | Your first cut, made to follow the flow of the video. Repeated lines are removed here |
+| `03.버리는컷` | Scenes like those in the first cut that were close but not used |
+| `04.인서트` | Shots of a thing that do not carry the story: still, or with slow motion of the camera or the thing |
+| `05.인트로` | Scenes that could hook the viewer or open the video. Offer several, since the editor chooses |
+| `06.자료` | Material from outside the shoot, such as icons and information screens |
+
+- A scene that suits both `04` and `05` goes into both.
+- For several topics shot at once, `<topic>_1` in the bin `장면 정리` is the first cut of that topic, in place of `02.[name]_2`.
+- The editor's own revisions start at `_3`, or at `_2` for a topic. Never write into them.
+- Main camera on V1, second camera on V2. Disable the angle that is not used and do not delete it. Keep the sound of both; the microphone of V1 is the main one.
+- Captions and important pictures stay inside the guides of `07.쇼츠폼`.
+
+## Colour correction
+
+Do it last, after cuts, captions and effects, and only on an adjustment layer above the footage: footage on V1, layer on V2. When V2 is taken, use the free track directly above the footage and below captions.
+
+## What code cannot do yet
+
+No code finds speech, places these cuts or adds the adjustment layer yet. Give the user the plan as a list of file, start, end, sequence and reason, and say that it has not been placed in Premiere.

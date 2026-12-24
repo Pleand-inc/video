@@ -21,6 +21,7 @@ The harness is the plugin in `.claude/skills/video/`. It loads only when Claude 
 
 ## Traps
 
+- Test a change to the camera sync on real sound. A version that passed on synthetic clips matched no real pair.
 - Run one heavy job at a time. This Mac is short of memory and disk.
 - A Premiere tool that reports success may have done nothing. Read the saved project back or look at a frame.
 - The Drive folder has another account name on each computer. Store paths relative to the shared folder.
