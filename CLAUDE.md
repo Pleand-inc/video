@@ -16,6 +16,7 @@ The harness is the plugin in `.claude/skills/video/`. It loads only when Claude 
 ## Commands
 
 - Check the plugin: `claude plugin validate .claude/skills/video`
+- Test the setup plan: `python3 -I .claude/skills/video/engine/setup/test_plan.py`
 - Offer sounds for a moment: `python3 -I .claude/skills/video/engine/sounds/pick.py --moment reveal --at 1.2`
 - Words that `pick.py` knows: add `--words`
 

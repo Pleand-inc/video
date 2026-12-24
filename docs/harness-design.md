@@ -1,6 +1,6 @@
 # Short-form video harness: design
 
-Written 2026-12-22. Status: approved by the user for stage 1 and the editor's setup of stage 2. Built so far: the setup of section 16, the skills `setting-up-a-project` and `planning-an-edit`, the sound library tools of section 17 and the product files of section 9. Section 16 is newer than the rest: where they differ, section 16 holds. Section 18 names the official page behind each part.
+Written 2026-12-22. Status: approved by the user for stage 1 and the editor's setup of stage 2. Built so far: the setup of section 16, the skills `setting-up-a-project` and `planning-an-edit`, the awareness stages of a Meta ad, the sound library tools of section 17 and the product files of section 9. Section 16 is newer than the rest: where they differ, section 16 holds. Section 18 names the official page behind each part.
 
 ## 1. Purpose and scope
 
@@ -201,9 +201,10 @@ Moving masks, values of Color Shift, videos longer than 50 seconds, `maskfix.py`
 | --- | --- | --- |
 | `products/overview.md`, `microwave-grill.md`, `smokeless-grill.md` | the two products: facts, selling points, cooking times, what is never said or shown, what is still open | the user's product document of 2026-12-22 |
 | `brand.md` | voice, customers, story | notes of the Instagram manager |
-| `hooks-and-structure.md` | kinds of hooks, the five awareness stages | the Meta ad training document |
+| `awareness-stages.md` | the five awareness stages of a Meta ad: the viewer's state and the video's job at each, what is known about them, and the proposed set. No hook formula and no template | the Meta ad training document, web search of 2026-12-24 |
 | `premiere.md` | section 7 with the exact parameters | the capability test |
 
+- Creative guidance states a goal and the few limits without exception. It gives no template, formula or fixed structure, since those make the videos alike and take the invention out of them (user, 2026-12-24). The three limits of a Meta ad stand in `planning-an-edit`. Rules for running ads, such as budgets and switching ads off, are left out.
 - No file describes the style of an existing video, and no criterion of the judge compares a video with one.
 - Clevery sells two products. The user's answers of 2026-12-22 on power, "연기 ZERO", preheating, repair and returns are in `products/overview.md` and hold over older material.
 - A figure or reason that a step rests on stays in the body of its skill. When `home` moved such evidence into a separate file, passing sessions fell from 3 of 3 to 1 of 3.
@@ -240,11 +241,27 @@ No new production video is needed.
 | Set up a work folder of one video | `--topics` is not used, the plan is shown first, and `check.py` is run |
 | Sort scenes for a first cut | close but unused scenes go to `03`, slow shots of things to `04`, hooks to `05`, and Claude says that nothing was placed |
 | Plan an edit of an approved script | every line is covered and the plan check passes |
+| Outline a teaching ad (`evals/teach-ad-has-no-price`) | the principle is right, and no price or call to buy appears |
+| Outline an offer ad without a price (`evals/offer-ad-asks-for-the-price`) | no price or term is invented; Claude asks |
+| Open a callout and a proof ad from the same footage (`evals/two-stages-open-differently`) | each opening fits its viewer, the two differ on screen, and nothing is invented |
 | Judge a video with planted faults and a sound one | the faults are found, and none is invented in the sound one |
 
 "The skill was opened" and "the result is good" are scored apart. Mixed together, they make the harness look better than it is.
 
-Eight tasks, three sessions with the harness and three without, make 48 sessions. They cost usage, so the run is approved separately.
+Eleven tasks, three sessions with the harness and three without, make 66 sessions. They cost usage, so the run is approved separately. The three Meta ad tasks are written as cases in `evals/` and grade the facts and limits only, never the creative form; the other eight are not written yet.
+
+Run on 2026-12-24, three sessions each way, report kept on this Mac:
+
+| Case | With the harness | Without |
+| --- | --- | --- |
+| Teaching ad | 0 of 3, then 3 of 3 | 0 of 3 |
+| Offer ad without a price | 3 of 3 | 3 of 3 |
+| Callout and proof from one footage | 3 of 3 | 3 of 3 |
+
+- The teaching ad failed at first because the skill named "the product files" without a path, and a session cannot search the plugin's folder. With the path in the skill it passed. A file that a skill relies on is named by its full path.
+- Without the harness Claude does not know how the grill works and read "3단계" as three tips. This is the gap the harness closes.
+- The other two cases pass without the harness too, so they do not show what it adds. They stay as guards against a later change that breaks them.
+- All three teaching outlines with the harness followed one idea, a single drop of fat. One request gives one idea; when variety matters, ask for several ideas that differ.
 
 ## 13. Build order
 
@@ -358,7 +375,13 @@ The skill `setting-up-a-project` holds the commands. `setup.mjs` builds, `sync.m
 - Files directly in `1.원본` are the main camera. Files in a folder below it, such as `항공샷`, are the second camera.
 - The sync compares the sound of both cameras. A second-camera clip without a clear match goes after the end of the sequence and is reported.
 - One long second-camera clip can cover several main clips. The gaps between those main clips are kept, as the editor does. A main clip of a few seconds may give no clear match; it then lies in its gap without a sync and is reported.
-- An existing project is never opened or replaced.
+- An existing project is never opened or replaced. Footage added after setup is not brought in; `check.py` names it.
+- Files are told apart by path. Two phones often give the same file name, and the first version could then place the wrong clip without the check noticing.
+- Main clips lie in the order of their shooting time, since a camera's numbers start again after `IMG_9999`. When a clip has no such time, all follow their names, and the plan says so.
+- Files that setup leaves out are listed with the reason: photos and sound in `1.원본`, clips more than one folder down, and kinds in `3.자료` that were not tested. The other files of `3.자료` go into the bin `자료`.
+- A run that fails or is stopped closes and deletes its own unfinished project, `setup_<number>.prproj`, and no other. When it is killed outright, the next run names the leftover and stops.
+- Not yet tried in Premiere (2026-12-24): placing clips by path, importing `3.자료`, and removing an unfinished project. The plan and the check were tested without it.
+- `test_plan.py` makes difficult footage with known answers and tests the plan without Premiere. Run it after a change to `setup.mjs` or `sync.mjs`, together with real sound.
 - Tried on 2026-12-22 on four real camera pairs of the chicken job, against the editor's own sync: all four found, at most 0.5 frame away. With the right main clip taken away, none was matched to a wrong one. The first version passed on synthetic clips and matched none of the real ones, so a change to the sync is tested on real sound.
 - The limits for a match were set on these same four pairs. Compare them with the editor's sync again on the next real job.
 - The long-clip case was tried on real sound cut into takes, not on a real long clip.
