@@ -18,7 +18,7 @@ Clevery (클레버리) sells two products. Source: the user's product document o
 - Never carry a temperature, cooking time or warning from one product to the other.
 - The brand is written Clevery, never Cleverly. Its color is `#EB590F`.
 - Check a price with the user before it goes into a video.
-- A teaching ad (교육 소재) carries no price, discount or call to buy.
+- A Meta ad of stage 1 to 3 (콜아웃, 페인, 교육) carries no price, discount or call to buy. The stages are in [awareness-stages.md](../awareness-stages.md).
 - A fact that is not in these files is asked for, not guessed.
 
 ## Settled by the user on 2026-12-22
