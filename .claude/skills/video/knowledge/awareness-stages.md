@@ -37,4 +37,4 @@ None of this is a rule.
 
 ## Where the training document differs
 
-The product files hold. The document says 1500W and "클리어 그릴"; the product is 1100–1300W and is called 클레버리 무연 그릴. Its hooks are teaching drafts, not lines to reuse.
+The product files hold, starting at [products/overview.md](products/overview.md). The document says 1500W and "클리어 그릴"; the product is 1100–1300W and is called 클레버리 무연 그릴. Its hooks are teaching drafts, not lines to reuse.

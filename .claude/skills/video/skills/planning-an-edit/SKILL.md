@@ -30,7 +30,9 @@ Three limits have no exception, because a wrong price or claim in a paid ad cost
 
 - Stages 1 to 3 carry no price, no discount and no call to buy.
 - An offer names only the price and terms that the user confirmed for this ad. Without them, ask before writing.
-- Proof shows only what the footage really shows or what was measured. The product files say what may be claimed.
+- Proof shows only what the footage really shows or what was measured.
+
+At every stage, what is said about a product comes from its file. Read `${CLAUDE_PLUGIN_ROOT}/knowledge/products/overview.md` first; it names the file of each product and what may not be claimed.
 
 ## Colour correction
 
