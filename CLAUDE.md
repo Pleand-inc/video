@@ -19,6 +19,8 @@ The harness is the plugin in `.claude/skills/video/`. It loads only when Claude 
 - Test the setup plan: `python3 -I .claude/skills/video/engine/setup/test_plan.py`
 - Offer sounds for a moment: `python3 -I .claude/skills/video/engine/sounds/pick.py --moment reveal --at 1.2`
 - Words that `pick.py` knows: add `--words`
+- Run the evals, with and without the plugin: `claude plugin eval .claude/skills/video --no-publish --model opus --judge-model sonnet -j 3 --max-cost-usd 10`
+- Try one case once while changing it: add `--case <name> --runs 1 --ablation none`
 
 ## Traps
 
@@ -26,4 +28,5 @@ The harness is the plugin in `.claude/skills/video/`. It loads only when Claude 
 - Run one heavy job at a time. This Mac is short of memory and disk.
 - A Premiere tool that reports success may have done nothing. Read the saved project back or look at a frame.
 - The Drive folder has another account name on each computer. Store paths relative to the shared folder.
+- The evals cannot start inside Claude Code's sandbox: it refuses their temporary folder and the results folder. Run them outside it.
 - `premiere-test/` holds records and test scripts of the capability test. Its media and projects are not in git.

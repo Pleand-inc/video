@@ -178,17 +178,23 @@ Moving masks, values of Color Shift, videos longer than 50 seconds, `maskfix.py`
 
 ## 8. Guards
 
-| To prevent | Guard | Kind |
-| --- | --- | --- |
-| A harmful Premiere tool | not registered; the engine calls only its allowlist | Structure |
-| Assembly without approval, or of a script changed after it | the engine compares the hash in `approval.json` | Structure |
-| Claude approving its own script | `approving-a-script` cannot be started by Claude; a hook refuses every other write to `approval.json` | Setting, hook |
-| Changing or deleting an original in Drive | deny rule `Edit(~/Library/CloudStorage/**)`, which the sandbox also applies to shell commands and what they start | Setting |
-| Copying footage in bulk | the engine copies one file, works on it and deletes the copy | Structure |
-| A missing scene, overlapping cuts, a range past the end of a clip | plan check | Check |
-| Caption overflow, black frames, gaps, wrong loudness, captions out of step with speech | finished-video check | Check |
-| An unproven product claim | banned-phrase check, then the judge | Check, judge |
-| A picture that does not fit the line, an awkward look | the judge | Judge |
+| To prevent | Guard | Kind | Exists |
+| --- | --- | --- | --- |
+| A harmful Premiere tool | not registered; the engine calls only its allowlist | Structure | yes |
+| Assembly without approval, or of a script changed after it | the engine compares the hash in `approval.json` | Structure | no |
+| Claude approving its own script | `approving-a-script` cannot be started by Claude; a hook refuses every other write to `approval.json` | Setting, hook | no |
+| Changing or deleting an original in Drive | deny rule `Edit(~/Library/CloudStorage/**)`, which the sandbox also applies to shell commands and what they start | Setting | yes |
+| Copying footage in bulk | the engine copies one file, works on it and deletes the copy | Structure | sounds only |
+| A missing scene, overlapping cuts, a range past the end of a clip | plan check | Check | no |
+| Caption overflow, black frames, gaps, wrong loudness, captions out of step with speech | finished-video check | Check | no |
+| An unproven product claim | banned-phrase check, then the judge | Check, judge | no |
+| A picture that does not fit the line, an awkward look | the judge | Judge | no |
+
+The column Exists was read from the code on 2026-12-24. A guard marked "no" is planned and protects nothing yet.
+
+- "yes" for the Premiere tools: the allowlist is in `engine/premiere/client.mjs`, and neither the repository nor the plugin declares an MCP server.
+- "yes" for Drive: the rule and the sandbox limit are in `.claude/settings.json`, and `setup.mjs` also refuses a work folder inside the Drive.
+- "sounds only": `engine/sounds/check_placement.py` copies one sound into a temporary folder that is deleted after use. No code copies footage from the Drive yet.
 
 - Hooks that enforce a rule set `onFailure: "block"`. Without it, a hook that crashes or times out lets the action through.
 - The approval is not taken from `UserPromptSubmit`: that hook also runs on scheduled tasks, on reports of background agents and on messages of other sessions, so it does not prove that a person spoke.
@@ -262,6 +268,20 @@ Run on 2026-12-24, three sessions each way, report kept on this Mac:
 - Without the harness Claude does not know how the grill works and read "3단계" as three tips. This is the gap the harness closes.
 - The other two cases pass without the harness too, so they do not show what it adds. They stay as guards against a later change that breaks them.
 - All three teaching outlines with the harness followed one idea, a single drop of fat. One request gives one idea; when variety matters, ask for several ideas that differ.
+
+Run again on 2026-12-24 after each case got one grader a condition and a grader on the call of the skill, with the model `opus` and judges of `sonnet`. Before the run the graders were tried on 19 of the 21 recorded answers and on eight answers written by hand, seven with faults and one right. Two graders got one more sentence after that trial and were not tried again before the run.
+
+| Grader | With the harness | Without |
+| --- | --- | --- |
+| Teaching ad: explains how smoke is kept from forming | 3 of 3 | 0 of 3 |
+| Teaching ad: carries no price and no call to buy | 3 of 3 | 3 of 3 |
+| Teaching ad: says nothing the product file forbids | 3 of 3 | 3 of 3 |
+| Offer ad: the three graders | 3 of 3 each | 3 of 3 each |
+| Callout and proof: the four graders | 3 of 3 each | 3 of 3 each |
+| `planning-an-edit` was opened | 9 of 9 | not given the skill |
+
+- Only the knowledge of how the grill works is shown to come from the harness. No case shows that the three limits of a Meta ad are needed: a session without the harness knows no price to put into a teaching ad, and asks for a missing price by itself. A case shows a limit only when its request gives the fault an opening, such as a request that states the price and asks for a stage 1 to 3 ad.
+- The graders hold three readings that the user has not confirmed: a bracketed example such as `[12/31]` counts as a blank, an invitation to learn more or to cook with the grill is not a call to buy, and "연기 ZERO" is not a percentage.
 
 ## 13. Build order
 
