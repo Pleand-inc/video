@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make a project that holds 07.쇼츠폼: the safe-area guides of three channels, one per track, without the blue background.
+"""Make a project that holds 07.쇼츠폼: the safe-area guides of three channels, one after the other on V1, without the blue background.
 
 usage: guide.py <new project>        prints the id of the sequence, for import_sequences
 
@@ -8,11 +8,12 @@ The guides come from the Social Media template that is installed with Premiere. 
 import glob, gzip, re, sys
 
 TEMPLATES = "/Applications/Adobe Premiere Pro */Adobe Premiere Pro *.app/Contents/Resources/TemplateProjects/en_US/Social Media Template Project.prproj"
-CHANNELS = [("YouTube Shorts vertical", "youtube"), ("Tiktok vertical", "tiktok"), ("Instagram Reel vertical", "instagram")]
+# The sequence in the template, the name of its guide and the frames that it covers: 30, 60 and 60 s, in the order of the editor.
+CHANNELS = [("Instagram Reel vertical", "instagram", 1798), ("Tiktok vertical", "tiktok", 3596), ("YouTube Shorts vertical", "youtube", 3596)]
+HOST = 2                            # the channel whose sequence becomes 07; it has three video tracks
 NAME = "07.쇼츠폼"
 CAPTIONS = "d8143ffe-eec4-4d2a-a909-d5f7bf094dc5"   # the media type of caption tracks
 FRAME = 254016000000 * 1001 // 60000
-LENGTH = 3596 * FRAME               # the last whole frame before 60 s, the length of the longest guides
 BACKGROUND, GUIDE = 0, 1            # places of the two layers in every sequence of the template
 
 
@@ -47,16 +48,11 @@ class Template:
                 return key, group, re.findall(r'<Track Index="\d+" ObjectURef="([^"]+)"', self.block(group))
         sys.exit(f"no sequence {start} in the template")
 
-    def place(self, group, track, index, number=None):
-        """Put a track at a place of a track group."""
-        self.change(group, (rf'(<Track Index="{index}" ObjectURef=")[^"]+', rf"\g<1>{track}"))
-        block = self.block(track)
-        new = re.sub(r"[ \t]*<Index>\d+</Index>\r?\n", "", block)
-        if index:
-            new = re.sub(r"([ \t]*)(<MediaType>[^<]*</MediaType>\r?\n)", rf"\1\2\1<Index>{index}</Index>\n", new)
-        if number:
-            new = re.sub(r"<ID>\d+</ID>", f"<ID>{number}</ID>", new)
-        self.text = self.text.replace(block, new)
+    def fill(self, track, items):
+        """Make these the only clips of a track."""
+        rows = "".join(f'\t\t\t\t\t<TrackItem Index="{i}" ObjectRef="{item}"/>\n' for i, item in enumerate(items))
+        self.change(track, (r"(?s)(<ClipItems [^>]*>\s*)(<TrackItems .*?</TrackItems>\s*)?",
+                            lambda m: m[1] + (f'<TrackItems Version="1">\n{rows}\t\t\t\t</TrackItems>\n\t\t\t\t' if rows else "")))
 
 
 def main():
@@ -66,24 +62,27 @@ def main():
     if not found:
         sys.exit("Premiere's Social Media template is not installed")
     t = Template(found[-1])
-    parts = [t.sequence(start) for start, _ in CHANNELS]
-    target, group, own = parts[0]
+    parts = [t.sequence(start) for start, _, _ in CHANNELS]
+    target, group, own = parts[HOST]
     if len(own) != 3 or any(len(p[2]) < 2 for p in parts):
         sys.exit("the template is built differently: other tracks than expected")
-    # Tracks change places, so that no track belongs to two sequences.
-    for number, ((_, name), (_, other, tracks)) in enumerate(zip(CHANNELS, parts)):
-        guide = tracks[GUIDE]
-        t.place(group, guide, number, number + 1)
-        if number:
-            t.place(other, own[BACKGROUND] if number == 1 else own[2], GUIDE)
-        item = t.link(guide, "TrackItem")
+    items, at = [], 0
+    for (_, name, frames), (_, _, tracks) in zip(CHANNELS, parts):
+        item = t.link(tracks[GUIDE], "TrackItem")
         sub = t.link(item, "SubClip")
         clip = t.link(sub, "Clip")
         begin = int(re.search(r"<InPoint>(\d+)<", t.block(clip))[1])
-        t.change(item, (r"<End>\d+</End>", f"<End>{LENGTH}</End>"))
-        t.change(clip, (r"<OutPoint>\d+</OutPoint>", f"<OutPoint>{begin + LENGTH}</OutPoint>"))
+        t.change(item, (r"<Start>\d+</Start>", f"<Start>{at * FRAME}</Start>"), (r"<End>\d+</End>", f"<End>{(at + frames) * FRAME}</End>"))
+        t.change(clip, (r"<OutPoint>\d+</OutPoint>", f"<OutPoint>{begin + frames * FRAME}</OutPoint>"))
         t.change(sub, (r"<Name>[^<]*</Name>", f"<Name>{name}</Name>"))
-    t.change(group, (r"<FrameRate>\d+</FrameRate>", f"<FrameRate>{FRAME}</FrameRate>"), (r"<NextTrackID>\d+</NextTrackID>", "<NextTrackID>4</NextTrackID>"))
+        items.append(item)
+        at += frames
+    # A clip belongs to one track only: the guides leave their own tracks, and the background goes where a guide was.
+    background = t.link(own[BACKGROUND], "TrackItem")
+    for number, (_, _, tracks) in enumerate(parts):
+        t.fill(tracks[GUIDE], [background] if number == 0 else [])
+    t.fill(own[BACKGROUND], items)
+    t.change(group, (r"<FrameRate>\d+</FrameRate>", f"<FrameRate>{FRAME}</FrameRate>"))
     # The sample caption tracks would bring a bin "Caption styles" into the editor's project.
     captions = re.search(rf'<First>{CAPTIONS}</First>\s*<Second ObjectRef="(\d+)"', t.block(target))
     if captions:

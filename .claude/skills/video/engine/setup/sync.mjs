@@ -1,7 +1,7 @@
 // Finds where a clip of the second camera belongs, by comparing the sound of both cameras.
 import { spawnSync } from "node:child_process";
 
-const FFMPEG = "/opt/homebrew/bin/ffmpeg";
+export const FFMPEG = "/opt/homebrew/bin/ffmpeg";
 const RATE = 8000;          // enough for speech, small enough to hold an hour of sound
 const COARSE = 80;          // samples per step of the loudness curve: 10 ms
 const FINE = 0.03;          // seconds searched around the coarse result, sample by sample

@@ -28,7 +28,20 @@ for clip, place in truth["offsets"].items():
     away = clips[clip]["start"] - clips[main]["start"] - seconds * FPS
     if clips[clip].get("unsynced") or abs(away) > 1:
         faults.append(f"{clip} lies {away:.1f} frames from its true place")
-for key, found in (("skipped", [s["file"] for s in plan["skipped"]]), ("materials", plan["materials"])):
+partners = {clip: place[0] for clip, place in truth["offsets"].items() if place}
+span = lambda c: (clips[c]["start"], clips[c]["start"] + clips[c]["frames"])
+for clip in partners:
+    under = {c for c in clips if clips[c]["track"] == 1 and span(c)[0] < span(clip)[1] - 1 and span(clip)[0] < span(c)[1] - 1}
+    if under != {partners[clip]}:
+        faults.append(f"{clip} covers {sorted(under)} instead of {partners[clip]} alone")
+turned = sorted(c for c in clips if clips[c].get("turn") == 90)
+if turned != truth["turned"]:
+    faults.append(f"turned by 90 degrees: {turned} instead of {truth['turned']}")
+for clip, scale in truth["scales"].items():
+    if clips[clip]["scale"] != scale:
+        faults.append(f"{clip} has the scale {clips[clip]['scale']} instead of {scale}")
+others = [f"{o['bin']} {o['file']}" for o in plan["others"]]
+for key, found in (("others", others), ("skipped", [s["file"] for s in plan["skipped"]]), ("materials", plan["materials"])):
     if sorted(found) != sorted(truth[key]):
         faults.append(f"{key}: {sorted(found)} instead of {sorted(truth[key])}")
 print("\n".join(["the plan is right"] if not faults else [f"{len(faults)} faults"] + ["  " + f for f in faults]))

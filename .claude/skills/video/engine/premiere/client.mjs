@@ -9,6 +9,7 @@ const ALLOWED = new Set([
   "create_bin", "import_media", "import_fcp_xml", "import_sequences", "move_items_to_bin",
   "duplicate_sequence", "rename_project_item", "set_active_sequence", "set_sequence_display_format",
   "overwrite_clip", "enable_disable_clip", "export_frame",
+  "set_item_in_out", "clear_item_in_out", "import_mogrt", "apply_effect", "get_effect_properties", "set_effect_property", "add_tracks",
   "inspect_operation_recovery", "acknowledge_operation_recovery",
 ]);
 
@@ -48,6 +49,8 @@ export async function connect() {
   // Returns { ok, text, data }. "ok" is only what the tool claims; the caller reads the project back.
   const ask = async (name, args = {}, timeout = CALL_TIMEOUT) => {
     if (!ALLOWED.has(name)) throw new Error(`${name} is not on the list of allowed Premiere tools`);
+    // This one reports success and the caption disappears.
+    if (name === "set_effect_property" && /source text/i.test(args.property_name ?? "")) throw new Error("Source Text is not changed in place; make a new caption");
     const r = await request("tools/call", { name, arguments: args }, timeout);
     const text = (r.content ?? []).map(c => c.text ?? `[${c.type}]`).join("\n");
     let data; try { data = JSON.parse(text); } catch { data = r.structuredContent; }
