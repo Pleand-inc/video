@@ -1,0 +1,3 @@
+import { connect, openOurs, S, FT } from "./lib.mjs"; import fs from "node:fs";
+const p = await connect(), made = JSON.parse(fs.readFileSync(S + "/made.json")), want = JSON.parse(process.argv[2]), tag = process.argv[3], n0 = +process.argv[4]; let k = 0; fs.mkdirSync(S + "/fr", { recursive: true });
+try { await openOurs(p, n0); for (const [n, fs_] of want) { const q = made.find(x => x.name.normalize("NFC").startsWith(n)); await p.must("set_active_sequence", { sequence_id: q.id }); for (const f of fs_) { const r = await p.ask("export_frame", { output_path: `${S}/fr/${tag}${String(k++).padStart(2, "0")}.png`, time_seconds: f * FT }); if (!r.ok) console.log(f, r.text.slice(0, 200)); } } } catch (e) { console.log("STOP", e.message); } finally { p.close(); }

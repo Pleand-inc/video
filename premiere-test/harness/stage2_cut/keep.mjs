@@ -1,0 +1,1 @@
+import { open, one } from "./lib.mjs"; const { p, mine } = await open(); try { const r = await p.ask("save_project", {}, 90000); console.log("save", r.ok, one(r.text).slice(0, 90)); await p.unlock(mine); } finally { p.close(); }

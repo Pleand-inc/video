@@ -1,0 +1,18 @@
+import { openOurs, S, FT, PROJ } from "../lib.mjs"; import { raw } from "../raw2.mjs"; import fs from "node:fs";
+const p = await raw(), nf = s => s.normalize("NFC"), one = t => t.replace(/\s+/g, " ").slice(0, 300), F = x => Math.round(x / FT);
+const mine = async () => { const n = await p.ask("get_project_info"); if (!n.ok || nf(n.data.path) !== PROJ || n.data.numSequences !== 11) throw new Error("project " + n.text.slice(0, 200)); };
+const maybe = async (n, a, t) => { const r = await p.ask(n, a, t); if (!r.ok) { console.log("  ?", n, one(r.text)); await p.unlock(mine); } return r; };
+const tr = async t => (await p.must("get_full_sequence_info", { clip_limit: 50, track_type: t }))[t + "Tracks"];
+try {
+  await openOurs(p, 11); const L = await p.must("list_sequences"), id = n => L.find(s => nf(s.name) === n).id; await p.must("set_active_sequence", { sequence_id: id("3단계 교육_1") });
+  await maybe("import_mogrt", { mogrt_path: S + "/s3/mg/note2.mogrt", track_index: 3, start_seconds: 409 * FT, duration_seconds: 130 * FT });
+  let T = await tr("video"); const n = T[3].clips.find(c => F(c.startSeconds) === 409); await maybe("set_effect_property", { node_id: n.nodeId, effect_name: "Motion", property_name: "Scale", value: 52 }); await maybe("set_effect_property", { node_id: n.nodeId, effect_name: "Motion", property_name: "Position", value: [0.5, 0.706] });
+  for (const [s, z, cx, cy] of [[0, 1.25, .4, .42], [50, 1.9, .42, .46], [539, 1.75, .5, .76], [985, 1.3, .4, .76]]) { const v = T[0].clips.find(c => F(c.startSeconds) === s), W = 1080 * z, H = 1920 * z, x = Math.min(Math.max(cx * W - 540, 0), W - 1080), y = Math.min(Math.max(cy * H - 960, 0), H - 1920); await maybe("set_effect_property", { node_id: v.nodeId, effect_name: "Motion", property_name: "Scale", value: 100 * z }); await maybe("set_effect_property", { node_id: v.nodeId, effect_name: "Motion", property_name: "Position", value: [(540 + (W - 1080) / 2 - x) / 1080, (960 + (H - 1920) / 2 - y) / 1920] }); }
+  const root = await p.must("list_project_items"), mat = (await p.must("get_bin_contents", { bin_id: root.find(x => nf(x.name) === "자료").nodeId, recursive: true, limit: 50 })).items[0];
+  await p.must("set_active_sequence", { sequence_id: id("06.자료") }); if (!(await tr("video"))[0].clips.length) await maybe("overwrite_clip", { item_id: mat.nodeId, start_seconds: 0, track_index: 0, audio_track_index: 0 }); await maybe("set_sequence_display_format", { video_display_format: 107 }); console.log("06", (await tr("video"))[0].clips.map(c => nf(c.name) + F(c.endSeconds)).join());
+  await p.must("set_active_sequence", { sequence_id: id("3단계 교육_1") }); await maybe("set_sequence_display_format", { video_display_format: 107 });
+  T = await tr("video"); const A = await tr("audio"); [...T, ...A].forEach((t, i) => console.log(i < T.length ? "V" + (i + 1) : "A" + (i - T.length + 1), t.clips.map(c => `${F(c.startSeconds)}-${F(c.endSeconds)}${c.enabled ? "" : "x"}`).join(" ")));
+  const v1 = T[0].clips.map(c => [F(c.startSeconds), F(c.endSeconds)]); console.log("gaps", v1.slice(1).filter((c, i) => c[0] !== v1[i][1]).length);
+  let k = 0; fs.rmSync(S + "/s3/fr", { recursive: true, force: true }); fs.mkdirSync(S + "/s3/fr"); for (const f of [0, 49, 60, 169, 450, 538, 539, 664, 990, 1074]) { const r = await p.ask("export_frame", { output_path: `${S}/s3/fr/${String(k++).padStart(2, "0")}.png`, time_seconds: f * FT }); if (!r.ok) console.log(f, one(r.text)); }
+  const sv = await p.ask("save_project", {}, 90000); console.log("save", sv.ok, one(sv.text)); await p.unlock(mine);
+} catch (e) { console.log("STOP", e.message); } finally { p.close(); }
