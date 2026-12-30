@@ -1,0 +1,6 @@
+#!/bin/zsh
+# roundsp.sh <rounds> <name> <project numbers...>: one agent for each open project, at once; the saved files decide
+cd "${0:A:h}"; P=$(pgrep -f 'MacOS/Adobe Premiere Pro' | head -1); [ -z "$P" ] && { echo "Premiere is not running"; exit 1; }; N=$1; name=$2; shift 2
+node hubp.mjs > ../hubp.log 2>&1 & H=$!; for w in $(seq 1 90); do curl -s -o /dev/null http://127.0.0.1:47832/ && break; sleep 0.5; done; curl -s -o /dev/null http://127.0.0.1:47832/ || { echo 'the hub did not start'; tail -3 ../hubp.log; exit 1; }
+for r in $(seq 1 $N); do R=$name$r; t0=$(perl -MTime::HiRes=time -e 'print time'); pids=(); for a in $@; do node agentp.mjs $a $R > ../pa$a.log & pids+=($!); done; for p in $pids; do wait $p; done; t1=$(perl -MTime::HiRes=time -e 'print time'); printf 'round %s: %.1f s | ' $r $(( t1 - t0 )); node verifyp.mjs $R $@; grep -hoE 'project [0-9].*repaired [1-9][0-9]*' ../pa*.log | sed -E 's/:.*repaired/ repaired/'; grep -hoE 'ERRORS.*' ../pa*.log | sort -u | head -3; rm -rf ../pr/media/p$R; kill -0 $P 2>/dev/null || { echo "PREMIERE CLOSED"; break; }; done
+for a in $@; do cat ../pa$a.log; done; kill -TERM $H; sleep 1; grep stats ../hubp.log; ps -p $P -o rss= | awk '{print "Premiere is alive,", int($1/1024), "MB"}'

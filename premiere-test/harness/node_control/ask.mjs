@@ -1,0 +1,2 @@
+import fs from "node:fs"; const TOKEN = fs.readFileSync(new URL("../uxp/token", import.meta.url), "utf8").trim(); export const ask = async (op, args = {}) => { const r = await fetch("http://127.0.0.1:47832/", { method: "POST", headers: { authorization: TOKEN }, body: JSON.stringify({ op, args }) }); return r.json(); };
+export const say = (l, r) => console.log(r.error ? "FAIL" : "ok  ", l, r.error ?? JSON.stringify(r.value).slice(0, 300));

@@ -10,13 +10,20 @@ Files in 1.원본 are the main camera (V1), and so are those of a folder below i
 사진 holds photos for the bin, 서브캠 holds clips for the bin 기타, and Proxies is left out. Each folder becomes a bin of the same name.
 Main clips lie in the order in which they were shot, sized to fill the picture. Files of 3.자료 go into the bin 자료, those of 4.나레이션 into 기타.
 Files are told apart by path, since two cameras often give the same file name. Files that are left out are listed.
+Other projects may be open in Premiere meanwhile, and other agents wait until this one is made.
 When a run fails or is stopped, it removes its own unfinished project.
-Never changes footage and never overwrites a project. Finish with check.py, which reads the saved project. */
+Never changes footage and never overwrites a project. Finish with check.mjs, which reads the saved project. */
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { connect } from "../premiere/client.mjs";
+import { nfc } from "../base.mjs";
+import { enter } from "../premiere/door.mjs";
+import { FRAME } from "../project.mjs";
+import { damaged, find } from "../tools.mjs";
+import { makeGuide } from "./guide.mjs";
 import { FFMPEG, syncClips } from "./sync.mjs";
+import { giveTone } from "./tone.mjs";
 
 const FOLDERS = ["1.원본", "2.프로젝트", "3.자료", "4.나레이션", "5.썸네일", "6.완성본"];
 const INNER = ["5.썸네일/1.원본", "5.썸네일/2.프로젝트", "5.썸네일/3.롱폼", "5.썸네일/4.숏폼", "6.완성본/1.롱폼", "6.완성본/2.숏폼"];
@@ -29,9 +36,8 @@ const VIDEO = /\.(mov|mp4|m4v|mxf)$/i, PICTURE = /\.(png|jpe?g)$/i;
 // Kinds that were imported in a test. Others are reported, for the editor to add by hand.
 const MATERIAL = /\.(mov|mp4|m4v|mxf|png|jpe?g|wav|mp3|m4a)$/i;
 const FPS = 60000 / 1001, DISPLAY_59_94 = 107;
-const FFPROBE = "/opt/homebrew/bin/ffprobe";
+const FFPROBE = find("ffprobe");
 
-const nfc = s => s.normalize("NFC");
 const stop = message => { console.error(message); process.exit(1); };
 const natural = (a, b) => nfc(a).localeCompare(nfc(b), "ko", { numeric: true });
 
@@ -158,31 +164,17 @@ function sequencesXml(names) {
     `<sequence id="s${i}"><name>${text(n)}</name><duration>0</duration>${rate}<media>${video}${audio}</media></sequence>`).join("")}</xmeml>`;
 }
 
-// The clips on the video tracks of the active sequence.
-async function pictures(p) {
-  const out = [];
-  for (let offset = 0; ;) {
-    const page = await p.must("get_full_sequence_info", { clip_limit: 50, clip_offset: offset, track_type: "video" });
-    page.videoTracks.forEach((t, i) => t.clips.forEach(c => out.push({ id: c.nodeId, track: t.index ?? i, start: Math.round(Number(c.startSeconds?.seconds ?? c.startSeconds) * FPS) })));
-    const next = page.pagination?.nextOffset;
-    if (next == null || next <= offset) return out;
-    offset = next;
-  }
-}
-
 let stopped = null;
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => { stopped = signal; });
 
 async function build(job) {
-  const bridge = await connect();
+  const door = await enter();
   // A signal ends the work before the next step, so that the cleanup below still runs.
-  const p = { ...bridge, must: (...a) => { if (stopped) throw new Error(`ended by ${stopped}`); return bridge.must(...a); } };
+  const p = { ...door, must: (...a) => { if (stopped) throw new Error(`ended by ${stopped}`); return door.must(...a); } };
   let ours = false;
   try {
-    // Work in Premiere only when nobody else does.
-    const before = await p.ask("get_project_info");
-    if (before.ok) throw new Error(`a project is open in Premiere: ${before.data?.path}. Save and close it, then run this again.`);
-    if (!/NO_PROJECT_OPEN/.test(before.text)) throw new Error(`Premiere does not answer as expected: ${before.text.slice(0, 300)}`);
+    // The tools work in the project in front, so no other agent may bring another one there until this is closed.
+    await p.hold();
     // The tool reports a failure when the path holds Korean, though the project is made. So look, and do not trust the answer.
     const isNewAndEmpty = async () => {
       const now = await p.ask("get_project_info");
@@ -192,6 +184,7 @@ async function build(job) {
     await p.ask("create_project", { path: job.working });
     await isNewAndEmpty();
     await p.unlock(isNewAndEmpty);
+    await p.only(job.working);
 
     for (const name of BINS) await p.must("create_bin", { name });
     const bins = new Set(BINS);
@@ -225,15 +218,7 @@ async function build(job) {
 
     await p.must("set_active_sequence", { sequence_id: made.get("01.원본") });
     await p.must("set_sequence_display_format", { video_display_format: DISPLAY_59_94 });
-    for (const c of job.clips)
-      await p.must("overwrite_clip", { item_id: ids.get(nfc(c.path)), start_seconds: c.start / FPS, track_index: c.track, audio_track_index: c.track });
-    const unfit = job.clips.filter(c => c.scale !== 100 || c.turn), there = unfit.length ? await pictures(p) : [];
-    for (const c of unfit) {
-      const clip = there.find(t => t.track === c.track && Math.abs(t.start - c.start) <= 1);
-      if (!clip) throw new Error(`${c.path} is not on the timeline of 01.원본`);
-      for (const [property_name, value] of [["Scale", c.scale], ["Rotation", c.turn]])
-        await p.must("set_effect_property", { node_id: clip.id, effect_name: "Motion", property_name, value });
-    }
+    await p.order("build", { project: job.working, sequence: "01.원본", cuts: job.clips.map(c => ({ id: ids.get(nfc(c.path)), at: String(c.start * FRAME), track: c.track, sound: c.track, scale: c.scale, turn: c.turn })) });
     // 02 starts as a copy of 01 and is cut down to speech afterwards.
     await p.must("duplicate_sequence", { sequence_id: made.get("01.원본") });
     const known = new Set(made.values());
@@ -245,28 +230,26 @@ async function build(job) {
     made = await sequences();
     if (!made.has(GUIDE)) throw new Error(`${GUIDE} was not imported`);
     await p.must("move_items_to_bin", { item_ids: [made.get(job.speech), made.get(GUIDE)], target_bin: "프로젝트" });
-    await p.must("save_project");
+    await p.order("save", { project: job.working });
     await p.must("close_project", { save_first: true });
   } catch (e) {
-    if (ours) await discard(bridge, job.working, e);
+    if (ours) await discard(door, job.working, e);
     throw e;
-  } finally { bridge.close(); }
+  } finally { door.close(); }
 }
 
 const index = project => project.replace(/prproj$/, "prin"); // Premiere keeps its search index beside the project
 
 // Closes and deletes the unfinished project of this run, and nothing else, so that the next run can start.
 async function discard(p, working, cause) {
-  const isOurs = async () => {
-    const now = await p.ask("get_project_info");
-    if (now.ok && nfc(now.data.path) !== nfc(working)) throw new Error(`another project is open: ${now.data.path}`);
-    return now.ok;
-  };
+  const isOpen = async () => (await p.order("projects")).projects.some(f => nfc(f) === nfc(working));
   try {
-    if (await isOurs()) {
-      await p.unlock(isOurs);
+    if (await isOpen()) {
+      await p.order("open", { project: working });
+      await p.only(working);
+      await p.unlock(isOpen);
       await p.ask("close_project", { save_first: false });
-      if (await isOurs()) throw new Error("Premiere did not close it");
+      if (await isOpen()) throw new Error("Premiere did not close it");
     }
     for (const f of [working, index(working)]) fs.rmSync(f, { force: true });
     cause.message += ". The unfinished project was removed; fix the cause and run this again";
@@ -277,7 +260,7 @@ async function discard(p, working, cause) {
 
 async function main() {
   const o = options();
-  for (const tool of [FFPROBE, FFMPEG]) if (!fs.existsSync(tool)) stop(`${tool} is missing. The user installs it with: brew install ffmpeg`);
+  for (const [tool, place] of Object.entries({ ffprobe: FFPROBE, ffmpeg: FFMPEG })) if (!place) stop(`${tool} is missing. The user installs it with: brew install ffmpeg`);
   if (!fs.existsSync(o.folder)) stop(`no such folder: ${o.folder}`);
   if (/\/Library\/CloudStorage\//.test(o.folder)) stop("the work folder is in the shared Drive, which is read only for the harness; use a folder on this Mac");
   const name = nfc(path.basename(o.folder)).replace(/^\d{2,4}\.\d{1,2}\.\d{1,2}[_ ]*/, "");
@@ -290,6 +273,10 @@ async function main() {
   const made = [...FOLDERS, ...INNER].filter(f => !fs.existsSync(path.join(o.folder, f)));
   if (!o.dry) made.forEach(f => fs.mkdirSync(path.join(o.folder, f), { recursive: true }));
   const found = footage(o.folder);
+  const bad = new Set(await damaged([...found.materials, ...found.others.map(f => f.path)]));
+  found.materials = found.materials.filter(f => !bad.has(f));
+  found.others = found.others.filter(f => !bad.has(f.path));
+  for (const file of bad) found.skipped.push({ path: file, reason: "damaged or not fully copied: it cannot be opened" });
   if (!found.main.length) stop(`${made.length} folders ${o.dry ? "would be" : "were"} made. Put the footage into 1.원본 and run this again.`);
   const { placed, notes } = layout(found), looks = new Map([...found.main, ...found.second].map(c => [c.path, { scale: c.scale, turn: c.turn }]));
   for (const c of placed) Object.assign(c, looks.get(c.path));
@@ -304,16 +291,13 @@ async function main() {
     materials: found.materials.map(relative), others: found.others.map(f => ({ file: relative(f.path), bin: f.bin })), notes: notes.map(note), skipped: found.skipped.map(note) };
   if (o.dry) { console.log(JSON.stringify(plan, null, 1)); return; }
 
-  const temp = fs.mkdtempSync(path.join(process.env.TMPDIR ?? "/tmp", "setup-"));
-  const guide = { project: path.join(temp, "guide.prproj") };
-  const made07 = spawnSync("python3", ["-I", path.join(import.meta.dirname, "guide.py"), guide.project], { encoding: "utf8" });
-  if (made07.status !== 0) throw new Error(`${GUIDE} was not made: ${made07.stderr}`);
-  guide.id = made07.stdout.trim();
   // Premiere's tool takes a Korean project name for a failure, so the project gets its name after it is closed.
-  const working = path.join(o.folder, "2.프로젝트", `setup_${process.pid}.prproj`);
-  await build({ working, temp, clips: placed, materials: found.materials, others: found.others, sequences: empty, speech, guide });
-  const tone = spawnSync("python3", ["-I", path.join(import.meta.dirname, "tone.py"), working], { encoding: "utf8" });
-  if (tone.status !== 0) throw new Error(`the colour settings were not applied to ${working}: ${tone.stderr}`);
+  const working = path.join(o.folder, "2.프로젝트", `setup_${process.pid}.prproj`), temp = fs.mkdtempSync(path.join(os.tmpdir(), "setup-"));
+  try {
+    const project = path.join(temp, "guide.prproj"), guide = { project, id: makeGuide(project) };
+    await build({ working, temp, clips: placed, materials: found.materials, others: found.others, sequences: empty, speech, guide });
+  } finally { fs.rmSync(temp, { recursive: true, force: true }); }
+  giveTone(working);
   fs.renameSync(working, target);
   if (fs.existsSync(index(working))) fs.renameSync(index(working), index(target));
   fs.writeFileSync(path.join(o.folder, "2.프로젝트", "setup.json"), JSON.stringify(plan, null, 1));

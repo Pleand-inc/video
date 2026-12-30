@@ -16,24 +16,35 @@ The harness is the plugin in `.claude/skills/video/`. It loads only when Claude 
 
 ## Commands
 
+- See whether this Mac has everything, and how to get what is missing: `npm run check`
 - Check the plugin: `claude plugin validate .claude/skills/video`
-- Read a project without Premiere: a `.prproj` is gzipped XML; the class `Project` in `engine/setup/check.py` reads it
-- Test the setup plan: `python3 -I .claude/skills/video/engine/setup/test_plan.py`
-- Compare two cuts, or list the cuts of a project: `python3 -I .claude/skills/video/engine/record/cut.py`
-- Test the comparison and the records: `python3 -I .claude/skills/video/engine/record/test_record.py`
-- Record what a video earned, or list what each tried and earned: `python3 -I .claude/skills/video/engine/record/record.py results "<video>" views=12000 days=7`, `record.py trials`
-- Offer sounds for a moment: `python3 -I .claude/skills/video/engine/sounds/pick.py --moment reveal --at 1.2`
-- Words that `pick.py` knows: add `--words`
+- Read a project without Premiere: a `.prproj` is gzipped XML; the class `Project` in `engine/project.mjs` reads it
+- Test the setup plan: `node .claude/skills/video/engine/setup/test_plan.mjs`
+- Compare two cuts, or list the cuts of a project: `node .claude/skills/video/engine/record/cut.mjs`
+- Test the comparison, the records and their sync: `node .claude/skills/video/engine/record/test_record.mjs`
+- Record what a video earned, or list what each tried and earned: `node .claude/skills/video/engine/record/record.mjs results "<video>" views=12000 days=7`, `record.mjs trials`
+- Send records written by hand to the team and fetch theirs: `record.mjs sync`
+- Lay footage, sounds and captions from a plan, outside the sandbox: `node .claude/skills/video/engine/premiere/place.mjs "<project>" <plan.json>`
+- Test the whole way to Premiere after a change to it, outside the sandbox, about two minutes: `node .claude/skills/video/engine/premiere/test_premiere.mjs [<caption.mogrt>]`
+- Offer sounds for a moment: `node .claude/skills/video/engine/sounds/pick.mjs --moment reveal --at 1.2`
+- Words that `pick.mjs` knows: add `--words`
 - Run the evals, with and without the plugin: `claude plugin eval .claude/skills/video --no-publish --model opus --judge-model sonnet -j 3 --max-cost-usd 10`
 - Try one case once while changing it: add `--case <name> --runs 1 --ablation none`
 
 ## Traps
 
-- A caption made from a copy keeps the old text before the new one, and equal texts are stored once and pointed to by a hash. Read captions with `cut.py`, not by searching the file.
+- A caption made from a copy keeps the old text before the new one, and equal texts are stored once and pointed to by a hash. Read captions with `cut.mjs`, not by searching the file.
 - An editor's project opened in the Drive folder may make Drive download its footage. Read the file, or open a copy of it in a folder without footage.
 - Test a change to the camera sync on real sound. A version that passed on synthetic clips matched no real pair.
 - Run one heavy job at a time. This Mac is short of memory and disk.
+- Premiere is reached only through `engine/premiere/door.mjs`. A second connection beside the hub closed Premiere in the tests.
+- Premiere spells Korean paths taken apart (NFD). Compare paths after `nfc()` of `engine/base.mjs`.
+- The records in `experience/` lie in the team's Neon database, not in git. The key is in `.env`; never print it.
 - A Premiere tool that reports success may have done nothing. Read the saved project back or look at a frame.
+- Premiere saves only the project in front. Saving another open project reports success and writes nothing.
+- A file that cannot be opened makes Premiere show a window that waits for a click and holds up every agent. Import only through the hub, which looks at the files first.
+- A caption can be missing after an import that reported success. Compare the saved file with the plan, the text included.
+- Find programs with `engine/tools.mjs`; a fixed path such as `/opt/homebrew` is wrong on another Mac.
 - The Drive folder has another account name on each computer. Store paths relative to the shared folder.
 - The evals cannot start inside Claude Code's sandbox: it refuses their temporary folder and the results folder. Run them outside it.
 - `premiere-test/` holds records and test scripts of the capability test. Its media and projects are not in git.

@@ -1,0 +1,19 @@
+{
+  "name": "video-harness",
+  "private": true,
+  "description": "Makes short-form videos for Clevery kitchenware in Premiere Pro",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "node .claude/skills/video/engine/check_install.mjs",
+    "panel": "premiere-pro-mcp --install-cep"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2",
+    "fflate": "0.8.4",
+    "koffi": "3.6.0",
+    "premiere-pro-mcp": "1.33.0",
+    "saxes": "6.0.0"
+  }
+}

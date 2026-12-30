@@ -1,0 +1,8 @@
+import { connect } from "/Users/pleand/coding/video/premiere-test/harness/mcp.mjs"; import fs from "node:fs";
+export const DIR = "/private/tmp/claude-501/s/030152293322/scratchpad/full/pr/", PROJ = DIR + "FREE_TEST_C.prproj";
+export async function open() { const c = await connect({ PATH: "/opt/homebrew/bin:" + process.env.PATH, PREMIERE_MCP_CAPABILITIES: "inspect,edit,export,filesystem,unsafe-script" });
+  const raw = async (n, a = {}, t = 60000) => { try { const r = await c.call(n, a, t); const x = (r.content ?? []).map(y => y.text ?? `[${y.type}]`).join("\n"); let j; try { j = JSON.parse(x); } catch { j = r.structuredContent; } return { ok: !r.isError, x, j }; } catch (e) { return { ok: false, x: "THROW " + e.message }; } };
+  const unlock = async () => { const i = (await raw("inspect_operation_recovery", { backend: "cep" })).j; if (!i?.recoveryRequired) return false; await raw("acknowledge_operation_recovery", { backend: "cep", expected_recovery_revision: i.recoveryRevision, expected_host_state_revision: i.hostStateRevision, reviewed: true }); return true; };
+  // Runs our own code inside Premiere, only while the test project is the one that is open.
+  const js = async (label, code, t = 60000) => { const s = Date.now(); const r = await raw("execute_extendscript", { code: `if (!app.project || String(app.project.name).indexOf("FREE_TEST") !== 0) return __error("not the test project: " + (app.project && app.project.name));\n` + code, timeout_ms: t }, t + 20000); const l = await unlock(); console.log(`${r.ok ? "ok  " : "FAIL"} ${label} (${Date.now() - s} ms)${l ? " [lock cleared]" : ""}: ${r.x.replace(/\s+/g, " ").slice(0, 600)}`); return r; };
+  return { c, raw, js, unlock }; }

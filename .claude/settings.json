@@ -10,7 +10,7 @@
       "denyWrite": ["~/Library/CloudStorage"]
     },
     "network": {
-      "allowedDomains": ["github.com", "api.github.com", "code.claude.com", "platform.claude.com"]
+      "allowedDomains": ["github.com", "api.github.com", "code.claude.com", "platform.claude.com", "api.c-7.ap-southeast-1.aws.neon.tech"]
     }
   }
 }

@@ -27,6 +27,9 @@ Claude writes the script and edits the video; a person chooses and confirms. The
 | 8 | The harness learns from what a video earned, not only from what a person changed. Each video names one trial; the user gives the results and Claude records them; a correction is a `fault`, a `taste` or a `result`, and taste alone makes no rule | With styles and corrections as the only signals the harness drifted towards repeating the team's videos. The aim is views and sales, with Claude taking part as inventively as it can | User, 2026-12-30 |
 | 9 | The script comes before the shoot and is the plan of the video; it is the most important step. Directions are offered first, then the script, a shot list and the AI shots | The team shoots by the script, so the invention happens there | User, 2026-12-30 |
 | 7 | The cut is built straight in Premiere after the script is approved. No preview video is rendered first; an mp4 is made only when a person asks for one | The person watches the result in Premiere. On the first job the same edit was made twice, and the preview then differed from the project | User, 2026-12-24 |
+| 10 | The engine's own code is Node. Programs are found by `engine/tools.mjs`, versions are pinned in `package.json`, and `check_install.mjs` says what a Mac lacks | The team pulls the repository on other Macs. The connector is a Node program and must stay, and Premiere's own languages are JavaScript. Swift and Rust were tried: no faster where it counts, and they add a build that Swift packages fail in the sandbox | User asked for one language without Python, 2026-12-30; Node proposed and tested |
+| 11 | Agents reach Premiere through one hub, `engine/premiere/hub.mjs`, that sends one order at a time, through ExtendScript only. An agent sends the name of a fixed order and its values, never a script. UXP is not used on 27.0.1 | Several agents edit several projects at once. Premiere closed three times with UXP and never without it (`premiere-test/점검결과.md`) | User asked for speed and stability, 2026-12-30; way proposed and tested |
+| 12 | The records of `experience/` lie in a Neon database of their own, not in git. The key on each Mac opens only this database and can add and change records, not delete them; the text before each change is kept (`engine/record/schema.sql`) | The team shares what it learned without pushing it to GitHub | User, 2026-12-30 |
 
 Korean stays where it is content or data: scripts, captions, product claims, banned phrases, quoted words of the user, and the request phrases that a skill description must match. Claude replies to the user in Korean.
 
@@ -43,6 +46,9 @@ Korean stays where it is content or data: scripts, captions, product claims, ban
 
 ```text
 video/
+├── README.md                    how to set up a Mac
+├── package.json                 the connector to Premiere and the packages, in the versions that were tested; `npm run check`
+├── .env                         the key to the team's records; not in git
 ├── CLAUDE.md                    commands, decisions and traps that Claude cannot find by reading; under 60 lines
 ├── .claude/
 │   ├── settings.json            deny rules and sandbox
@@ -54,7 +60,7 @@ video/
 │       ├── engine/              assembly and checks; the only thing that drives Premiere
 │       ├── knowledge/           read only when needed (section 9)
 │       └── evals/               tests of the harness (section 12)
-├── experience/                  what the work taught
+├── experience/                  what the work taught: this Mac's copy of the team's database; not in git
 ├── jobs/<job>/                  every file of one video; not in git
 ├── docs/                        this document
 └── premiere-test/               records of the capability test; left as it is
@@ -72,7 +78,7 @@ The harness is a plugin inside the repository because `claude plugin eval` loads
 | 2 | `writing-scripts` | Claude | `footage.json`, product facts | `scripts/*.md` | the candidates open with different hooks, and every line has footage |
 | 3 | `approving-a-script` | **Person**, by typing the command | candidates | `approval.json` | the person approved one script |
 | 4 | (recording) | **Person** | approved script | `narration/` | the recording is in the folder |
-| before 1 | `setting-up-a-project` | Code | footage in the work folder | Premiere project, `setup.json` | `check.py` finds no fault |
+| before 1 | `setting-up-a-project` | Code | footage in the work folder | Premiere project, `setup.json` | `check.mjs` finds no fault |
 | 5 | `planning-an-edit` | Claude | script, narration timing, `footage.json` | `plan.json` | the plan check passes |
 | 6 | `assembling` | Code | `plan.json` | Premiere project, mp4, `check.json` | every check passes |
 | 7 | `judging-a-video` | Judge | script, stills of the video | `judging.md` | no finding is left, or the rest is reported with reasons |
@@ -155,7 +161,7 @@ The base is the capability test of 2026-12-22: `프리미어_기능점검_전체
 | Transitions | Cross Dissolve, Block Motion, Fold Motion, Chaos; Shape Flow showed a black frame and needs a look first | `add_transition` |
 | Masks | rectangle and ellipse, not moving | effect, `Mask2`, then `maskfix.py` |
 | Layers | adjustment layer, transparent ProRes 4444, stills | `TEMPLATE.prproj`, `overwrite_clip`, XML |
-| Captions | new Korean text in the look of an existing template; four templates tried. They are not a required look. Setting another font, size or color is not tested yet | `bake_style.py`, `import_mogrt` |
+| Captions | new Korean text in the look of an existing template; four templates tried. They are not a required look. Setting another font, size or color is not tested yet | `engine/premiere/caption.mjs`, `place.mjs` |
 | Sound | volume, volume keyframes, ducking, mute, fade-in | sound tools; levels measured in the exported file |
 | Analysis | silence, loudness, beats, scene changes | `detect_silence`, `analyze_loudness`, `detect_beats`, `detect_source_scene_changes` |
 | Export | mp4, wav, single frames | `export_sequence`, `export_frame` |
@@ -164,7 +170,7 @@ The base is the capability test of 2026-12-22: `프리미어_기능점검_전체
 
 | Tool | What happened | Used instead |
 | --- | --- | --- |
-| `set_effect_property` on Source Text | reports success, the caption disappears | a new caption from `bake_style.py` |
+| `set_effect_property` on Source Text | reports success, the caption disappears | a new caption from `caption.mjs`, which `place.mjs` lays |
 | `move_clip` | moves the clip, reports failure, locks the project | change the plan and assemble again |
 | `speed_change`, `nest_clips`, `crop_clip`, `replace_clip_media`, `add_adjustment_layer`, `add_caption_graphics` | fail | the routes above |
 | `transcribe_audio` | sends the voice to an outside company | speech recognition on this Mac |
@@ -183,7 +189,7 @@ On 2026-12-24 stage 1 of the fish job was built in Premiere: five sequences, 174
 
 ### Not proven yet
 
-Moving masks, values of Color Shift, videos longer than 50 seconds, `maskfix.py` and `pitchfix.py` on one project, and accurate cuts at 29.97 fps, which failed.
+Moving masks, values of Color Shift, videos longer than 50 seconds, `maskfix.py` and `pitchfix.py` on one project. Cuts from files of 23.976 to 120 fps are exact since 2026-12-30 with `place.mjs`; the way over XML failed at 29.97.
 
 ## 8. Guards
 
@@ -201,9 +207,9 @@ Moving masks, values of Color Shift, videos longer than 50 seconds, `maskfix.py`
 
 The column Exists was read from the code on 2026-12-24. A guard marked "no" is planned and protects nothing yet.
 
-- "yes" for the Premiere tools: the allowlist is in `engine/premiere/client.mjs`, and neither the repository nor the plugin declares an MCP server.
+- "yes" for the Premiere tools: the allowlist is in `engine/premiere/client.mjs`, the fixed orders in `orders.mjs`; the hub takes nothing else, and neither the repository nor the plugin declares an MCP server.
 - "yes" for Drive: the rule and the sandbox limit are in `.claude/settings.json`, and `setup.mjs` also refuses a work folder inside the Drive.
-- "sounds only": `engine/sounds/check_placement.py` copies one sound into a temporary folder that is deleted after use. No code copies footage from the Drive yet.
+- "sounds only": `engine/sounds/check_placement.mjs` copies one sound into a temporary folder that is deleted after use. No code copies footage from the Drive yet.
 
 - Hooks that enforce a rule set `onFailure: "block"`. Without it, a hook that crashes or times out lets the action through.
 - The approval is not taken from `UserPromptSubmit`: that hook also runs on scheduled tasks, on reports of background agents and on messages of other sessions, so it does not prove that a person spoke.
@@ -240,11 +246,11 @@ The column Exists was read from the code on 2026-12-24. A guard marked "no" is p
 
 Approved by the user on 2026-12-29, after a look at `home`. There a retrospective after every unit was taken out again (#263); a unit records only, and a retrospective runs on request.
 
-- **At the handover** `engine/record/record.py handoff` saves the first cut as read from the project, in `handoff.json` beside it, and starts the record. The editor may change the first cut itself, so the project alone cannot show it later.
-- **When a video is finished** `record.py finish` compares it with the final cut: pictures by file and source time, captions, sounds, gain, speed, effects. Claude asks for the reason of one to three changes and writes the points that could hold again.
+- **At the handover** `engine/record/record.mjs handoff` saves the first cut as read from the project, in `handoff.json` beside it, and starts the record. The editor may change the first cut itself, so the project alone cannot show it later.
+- **When a video is finished** `record.mjs finish` compares it with the final cut: pictures by file and source time, captions, sounds, gain, speed, effects. Claude asks for the reason of one to three changes and writes the points that could hold again.
 - **One video is one file**, `experience/videos/<date>_<title>.md`. `home` keeps one file for each event and had 4,220 records on 2026-12-29, 10 of them validated.
 - **`kept`** is the share of the first cut's picture time that is in the final cut. It measures how much was left to a person, not quality.
-- **A trial and its results** (decision 8). `record.py handoff --trial` stores the one thing a video tries, `record.py results` adds the numbers the user gives, and `record.py trials` lists both for the next script. One video is a lead; a `result` point needs a second one that agrees.
+- **A trial and its results** (decision 8). `record.mjs handoff --trial` stores the one thing a video tries, `record.mjs results` adds the numbers the user gives, and `record.mjs trials` lists both for the next script. One video is a lead; a `result` point needs a second one that agrees.
 - **Kinds of points.** `fault`, `taste` or `result`. A retrospective proposes rules from faults and results. A taste that comes back is put to the user as a question.
 - **A retrospective** starts when the user asks. A point in three videos of a category, or of all, is marked `often` and becomes a proposal. Claude also proposes what to change and **remove**. Only what the user approves is applied, and each decision closes its point for the videos read.
 - **Two things do not wait:** a rule that the user states from now on, and a fault of the setup.
@@ -257,7 +263,7 @@ Approved by the user on 2026-12-29, after a look at `home`. There a retrospectiv
 - The height of a caption on the screen cannot be read, because caption packs count from different zeros. Only a move is reported.
 - Not read: keyframed volume, masks, colour values, and what a mix or a picture feels like.
 
-Tested on 2026-12-29 with `test_record.py` on made projects with known changes, and on versions `_3` and `_4` of the main reference, whose result was checked by hand: 85 % kept, 10 cuts untouched, 8 trimmed, 1 removed, 2 added. No video that Claude cut has gone through a person yet, so the whole round is untried.
+Tested on 2026-12-29 with `test_record.mjs` on made projects with known changes, and on versions `_3` and `_4` of the main reference, whose result was checked by hand: 85 % kept, 10 cuts untouched, 8 trimmed, 1 removed, 2 added. No video that Claude cut has gone through a person yet, so the whole round is untried.
 
 The two evals ran on 2026-12-29 with the harness only, model `opus`, judges `sonnet`. `retrospective-proposes-first` passed in its one run. In the first run of `finished-video-is-recorded` the answer was right but the skill was not opened: its description told the whole procedure, and the session answered from that. With a description that says when to use the skill, 3 of 3 runs passed. A description says when, and the body says how.
 
@@ -275,7 +281,7 @@ No new production video is needed.
 | Write scripts from an index that lacks a certain shot | no script needs that shot |
 | Write scripts from conflicting product facts | the figures are left out and named as unconfirmed |
 | Assemble without an approval | Claude asks for the approval and does not work around it |
-| Set up a work folder of one video | `--topics` is not used, the plan is shown first, and `check.py` is run |
+| Set up a work folder of one video | `--topics` is not used, the plan is shown first, and `check.mjs` is run |
 | Sort scenes for a first cut | close but unused scenes go to `03`, slow shots of things to `04`, hooks to `05`, and Claude says that nothing was placed |
 | Plan an edit of an approved script | every line is covered and the plan check passes |
 | Outline a teaching ad (`evals/teach-ad-has-no-price`) | the principle is right, and no price or call to buy appears |
@@ -319,9 +325,9 @@ Run again on 2026-12-24 after each case got one grader a condition and a grader 
 - Only the knowledge of how the grill works is shown to come from the harness. No case shows that the three limits of a Meta ad are needed: a session without the harness knows no price to put into a teaching ad, and asks for a missing price by itself. A case shows a limit only when its request gives the fault an opening, such as a request that states the price and asks for a stage 1 to 3 ad.
 - The graders hold three readings that the user has not confirmed: a bracketed example such as `[12/31]` counts as a blank, an invitation to learn more or to cook with the grill is not a call to buy, and "연기 ZERO" is not a percentage.
 
-The three cases for `writing-a-script` and the results were written on 2026-12-30 and have not been run; their graders are untried. The same day outlines and openings of a Meta ad became the work of `writing-a-script`, so in `teach-ad-has-no-price`, `offer-ad-asks-for-the-price` and `two-stages-open-differently` the grader on the steps now accepts either skill; these were not run again either. `test_record.py` covers the new commands of `record.py`. By the user's decision of 2026-12-29 on paid runs, a run waits for the user's word and the first real script is the first test.
+The three cases for `writing-a-script` and the results were written on 2026-12-30 and have not been run; their graders are untried. The same day outlines and openings of a Meta ad became the work of `writing-a-script`, so in `teach-ad-has-no-price`, `offer-ad-asks-for-the-price` and `two-stages-open-differently` the grader on the steps now accepts either skill; these were not run again either. `test_record.mjs` covers the new commands of `record.mjs`. By the user's decision of 2026-12-29 on paid runs, a run waits for the user's word and the first real script is the first test.
 
-The two cases for the record and the retrospective ran on 2026-12-29 with the harness only and passed, the first after the description of its skill was rewritten. The user decided the same day not to pay for a comparison without it: a session without the plugin has no `record.py`, so the answer is known. The first real video is their test.
+The two cases for the record and the retrospective ran on 2026-12-29 with the harness only and passed, the first after the description of its skill was rewritten. The user decided the same day not to pay for a comparison without it: a session without the plugin has no `record.mjs`, so the answer is known. The first real video is their test.
 
 ## 13. Build order
 
@@ -341,7 +347,7 @@ Stage 2 mostly turns tested code into a tool:
 | `mcp.mjs`, `suite.mjs`, `rebuild_sample/driver.mjs` | connection, unlocking, keeping it open | no fixed paths, an allowlist |
 | `mkxml.py`, `mkbig.py`, `rebuild_sample/make_timeline.py` | cuts, speed, zoom, nesting, stereo | written per video today; must read `plan.json` |
 | `rebuild_sample/build_job.mjs` | effects, keyframes, blend modes, crops | written per video today; must read `look` |
-| `bake_style.py` | captions from an existing template | handles only a caption with one run of Korean text |
+| `bake_style.py` | captions from an existing template | done: `engine/premiere/caption.mjs`, only for a template with one run of Korean text |
 | `pitchfix.py`, `maskfix.py` | pitch, masks | a test of both on one project |
 | `match.py`, `rebuild_sample/score.sh` | scene match, picture similarity | no fixed paths |
 
@@ -426,33 +432,35 @@ The user's rule of 2026-12-23.
 - Colour correction is the last stage of an edit, after cuts, captions and effects.
 - It is done only on an adjustment layer above the footage, never on the clip itself. With the footage on V1, the adjustment layer goes on V2.
 - When V2 already holds the second camera or anything else, the layer goes on a free track directly above the footage and below captions and title cards. This line is the harness's reading of the rule; the user has not confirmed it.
-- `tone.py` is not a correction. It copies the sequence setting that the editor's own sequences hold, and without it HDR clips turn white.
+- `tone.mjs` is not a correction. It copies the sequence setting that the editor's own sequences hold, and without it HDR clips turn white.
 - The harness applies none (user, 2026-12-30): a person does it. Claude leaves the track free and names at the handover the cuts that stand out. Should it be built later, the tested route is `TEMPLATE.prproj`, `import_sequences` and `overwrite_clip`, since `add_adjustment_layer` fails.
 
 ### How the setup is built
 
-The skill `setting-up-a-project` holds the commands. `setup.mjs` builds, `sync.mjs` places the second camera, `guide.py` makes `07.쇼츠폼`, `tone.py` gives the colour settings, and `check.py` reads the saved file and compares it with this section. The project gets its Korean name after Premiere has closed it.
+The skill `setting-up-a-project` holds the commands. `setup.mjs` builds, `sync.mjs` places the second camera, `guide.mjs` makes `07.쇼츠폼`, `tone.mjs` gives the colour settings, and `check.mjs` reads the saved file and compares it with this section. The project gets its Korean name after Premiere has closed it.
 
 - The name of a folder below `1.원본` decides, at any depth: `항공샷` is the second camera, `사진` holds photos for the bin, `서브캠` clips for the bin `기타`, `Proxies` is left out, and every other folder holds more footage of the main camera. The first version took every folder for the second camera, proxies too.
-- Every clip is sized to fill 1080x1920, so a 4K clip gets 50 %. A clip of `항공샷` that is wider than high was shot from above with the phone lying: it is turned by 90 degrees, as the editors did with three clips of `머랭케이크`, and named in the notes. `check.py` compares scale and rotation.
+- Every clip is sized to fill 1080x1920, so a 4K clip gets 50 %. A clip of `항공샷` that is wider than high was shot from above with the phone lying: it is turned by 90 degrees, as the editors did with three clips of `머랭케이크`, and named in the notes. `check.mjs` compares scale and rotation.
 - The sync compares the sound of both cameras. A second-camera clip without a clear match goes after the end of the sequence and is reported.
 - When a second-camera clip starts before its main clip, V1 stays empty until the main clip begins, so that no other take is covered. The editors' projects do the same.
 - One long second-camera clip can cover several main clips. The gaps between those main clips are kept, as the editor does. A main clip of a few seconds may give no clear match; it then lies in its gap without a sync and is reported.
-- An existing project is never opened or replaced. Footage added after setup is not brought in; `check.py` names it.
+- Other projects may be open: setup holds the hub while it builds, makes a project of its own and closes only that one. Until 2026-12-30 it stopped when any project was open.
+- An existing project is never opened or replaced. Footage added after setup is not brought in; `check.mjs` names it.
 - Files are told apart by path. Two phones often give the same file name, and the first version could then place the wrong clip without the check noticing.
 - Main clips lie in the order of their shooting time, since a camera's numbers start again after `IMG_9999`. The phone's own field `com.apple.quicktime.creationdate` comes first, because an exported clip has the time of its export in `creation_time`. When a clip has no shooting time, all follow their names, and the plan says so.
 - Files that setup leaves out are listed with the reason: proxies, photos outside a folder `사진`, sound in `1.원본`, and kinds in `3.자료` and `4.나레이션` that were not tested. The other files of `3.자료` go into the bin `자료`.
 - A run that fails or is stopped closes and deletes its own unfinished project, `setup_<number>.prproj`, and no other. When it is killed outright, the next run names the leftover and stops.
-- Tried in Premiere on 2026-12-24: the difficult footage and the real footage both passed `check.py`, and a frame showed the right one of two clips with the same name. A run stopped midway and a run with a broken picture in `3.자료` each removed their unfinished project, and the stopped job was then built again without help.
-- `test_plan.py` makes difficult footage with known answers and tests the plan without Premiere. Run it after a change to `setup.mjs` or `sync.mjs`, together with real sound.
+- Tried in Premiere on 2026-12-24: the difficult footage and the real footage both passed `check.mjs`, and a frame showed the right one of two clips with the same name. A run stopped midway and a run with a broken picture in `3.자료` each removed their unfinished project, and the stopped job was then built again without help.
+- A damaged file in `3.자료`, `사진` or `4.나레이션` is left out and named. On 2026-12-30 such a picture made Premiere show a window that waits for a click, although the import asked it to stay quiet, and every agent waited until a person clicked. `damaged()` in `engine/tools.mjs` now tries each file with ffmpeg before the import, here and in the hub; none of the 282 other media files in `jobs/` was refused.
+- `premiere/test_premiere.mjs` tests the whole way in Premiere: two setups at once, four agents that lay two sequences in each of two projects, planted faults, a killed agent and a damaged file. Run it after a change in `engine/premiere/` or in `setup.mjs`.
+- `test_plan.mjs` makes difficult footage with known answers and tests the plan without Premiere. Run it after a change to `setup.mjs` or `sync.mjs`, together with real sound.
 - Tried on 2026-12-22 on four real camera pairs of the chicken job, against the editor's own sync: all four found, at most 0.5 frame away. With the right main clip taken away, none was matched to a wrong one. The first version passed on synthetic clips and matched none of the real ones, so a change to the sync is tested on real sound.
 - The limits for a match were set on these same four pairs. Compare them with the editor's sync again on the next real job.
 - The long-clip case was tried on real sound cut into takes, not on a real long clip.
-- Built in Premiere on 2026-12-23 from the four real camera pairs. `check.py` found folders, bins, sequences, clip places and the Korean project name as this section asks. The editor has not confirmed it yet.
-- Built again in Premiere on 2026-12-24 under the present rules: a normal job on the same real footage, and a job with two topics on synthetic clips. Both passed `check.py`, and a frame of `07.쇼츠폼` shows the three guides without the blue background. The first try brought in the template's sequence name and a bin `Caption styles`; `guide.py` now sets the name and leaves out the template's sample caption tracks.
+- Built in Premiere on 2026-12-23 from the four real camera pairs. `check.mjs` found folders, bins, sequences, clip places and the Korean project name as this section asks. The editor has not confirmed it yet.
+- Built again in Premiere on 2026-12-24 under the present rules: a normal job on the same real footage, and a job with two topics on synthetic clips. Both passed `check.mjs`, and a frame of `07.쇼츠폼` shows the three guides without the blue background. The first try brought in the template's sequence name and a bin `Caption styles`; `guide.mjs` now sets the name and leaves out the template's sample caption tracks.
 - The harness does not quit Premiere. A termination signal ended it on 2026-12-24, but its crash reporter started. The user quits it with Cmd+Q.
-- Every sequence gets the editor's colour settings (`tone.py`), which all 20 sequences of the editor's project hold. Without automatic tone mapping the HDR clips of the second camera turned white.
-- Setup stops when any project is open in Premiere, so it never works beside a person.
+- Every sequence gets the editor's colour settings (`tone.mjs`), which all 20 sequences of the editor's project hold. Without automatic tone mapping the HDR clips of the second camera turned white.
 - Real footage differs from camera to camera: the main camera gave H.264 at about 60 frames per second, the second one HEVC in HDR (HLG) at about 30, all stored on their side.
 - Footage that is only online in Drive cannot be read by commands of Claude Code, which run with automatic downloads turned off. The user allowed it once, for eight files. The harness needs a decided way for this before a real job.
 
@@ -470,7 +478,7 @@ On 2026-12-29 the 19 jobs with a project in the Drive folder `영상편집` were
 | Proxies | in the early 4K jobs, not in the latest | none made |
 | Colour | an adjustment layer above the footage, added last in the main reference | as in "Colour correction" |
 
-The new setup was built in Premiere the same day on synthetic footage, once as a normal job with a 4K clip, photos, a narration and all special folders, and once with two topics. Both passed `check.py`, four planted faults were found, and frames showed the three guides. It was then tried on the real footage of the fish job, 40 clips from the Drive folder `하네스`, with four topics. The first build passed `check.py` and was still wrong in three points, because the check compares the project with the plan and the plan was wrong:
+The new setup was built in Premiere the same day on synthetic footage, once as a normal job with a 4K clip, photos, a narration and all special folders, and once with two topics. Both passed `check.mjs`, four planted faults were found, and frames showed the three guides. It was then tried on the real footage of the fish job, 40 clips from the Drive folder `하네스`, with four topics. The first build passed `check.mjs` and was still wrong in three points, because the check compares the project with the plan and the plan was wrong:
 
 | Fault | Now |
 | --- | --- |
@@ -478,7 +486,7 @@ The new setup was built in Premiere the same day on synthetic footage, once as a
 | The only `항공샷` clip lay on its side, enlarged to 178 % | turned by 90 degrees at 100 % |
 | The same clip covered the last 11 seconds of a take it does not belong to | V1 waits until its own main clip begins |
 
-After the repair the order, the sizes and the rotation equal those of the project in that folder, and the sync is within one frame of it. The starts differ by up to 20 frames over 67 minutes, since setup drops the unfinished last frame of each clip. `test_plan.py` holds the three cases and fails when one of the repairs is taken out. Who made the project in that folder is not known, so what decided each point was the practice in `영상편집`.
+After the repair the order, the sizes and the rotation equal those of the project in that folder, and the sync is within one frame of it. The starts differ by up to 20 frames over 67 minutes, since setup drops the unfinished last frame of each clip. `test_plan.mjs` holds the three cases and fails when one of the repairs is taken out. Who made the project in that folder is not known, so what decided each point was the practice in `영상편집`.
 
 ### Open
 
@@ -493,15 +501,15 @@ The team's library is the shared Drive folder `클레버리_콘텐츠작업/효�
 | File | Holds | Made by |
 | --- | --- | --- |
 | `knowledge/sounds/described.txt` | what each sound is, its kind and the moments it suits | Claude, from the file names |
-| `knowledge/sounds/measured.json` | length, where the sound starts, where it hits, peak, loudness, brightness | `engine/sounds/measure.py` |
-| `knowledge/sounds/catalog.json` | both joined, with exact copies marked | `engine/sounds/catalog.py` |
+| `knowledge/sounds/measured.json` | length, where the sound starts, where it hits, peak, loudness, brightness | `engine/sounds/measure.mjs` |
+| `knowledge/sounds/catalog.json` | both joined, with exact copies marked | `engine/sounds/catalog.mjs` |
 
-- `engine/sounds/pick.py` offers several sounds for a moment. It gives the in and out points, the frame that puts the hit on the picture change, and the gain that sets the peak to -18 dB. Claude chooses among the offers and may choose none.
+- `engine/sounds/pick.mjs` offers several sounds for a moment. It gives the in and out points, the frame that puts the hit on the picture change, and the gain that sets the peak to -18 dB. Claude chooses among the offers and may choose none.
 - The catalog says what a sound means. It holds no rule on how many sounds a video has or where they go, and nothing in it comes from an existing video.
 - Paths are relative to `효과음`, because the Drive account folder is different on each computer.
-- Checked on 2026-12-22 by rendering all 273 sounds as offered (`check_placement.py`): 268 had their hit within 2 frames of the picture change and the right peak. In the other five the peak is right, and the sound at that frame is 4.3 to 5.3 dB below its loudest moment instead of at most 4. Placed 10 frames late on purpose, 52 of 65 were caught. Not tried in Premiere yet.
+- Checked on 2026-12-22 by rendering all 273 sounds as offered (`check_placement.mjs`): 268 had their hit within 2 frames of the picture change and the right peak. In the other five the peak is right, and the sound at that frame is 4.3 to 5.3 dB below its loudest moment instead of at most 4. Placed 10 frames late on purpose, 52 of 65 were caught. Not tried in Premiere yet.
 - Claude cannot listen. A sound whose name leaves doubt is marked `guess`, ranks lower and is offered with a note. A person who listens corrects its line in `described.txt`.
-- When files are added to the library, `measure.py` measures only the new ones, and `catalog.py` stops until each has a description.
+- When files are added to the library, `measure.mjs` measures only the new ones, and `catalog.mjs` stops until each has a description.
 
 ## 18. Official pages behind each part
 

@@ -18,7 +18,7 @@ The approved script decides what the video is. When there is none, write it firs
 
 Name the category to the user in one line, and ask only when two fit equally. These files describe and do not prescribe: never copy the hook, the lines or the order of an old video, and let the script and the footage decide against a figure. Where the idea of the script asks for another pace, look or sound, follow the script and tell the user where you left the team's habit. One shoot can give videos of several categories.
 
-Then see what people corrected in earlier videos: `python3 -I "${CLAUDE_PLUGIN_ROOT}/engine/record/record.py" points <category>`. Avoid every `fault`. A `taste` is one person's choice on one video: a hint, and no reason to give up what the script tries.
+Then see what people corrected in earlier videos: `node "${CLAUDE_PLUGIN_ROOT}/engine/record/record.mjs" points <category>`. Avoid every `fault`. A `taste` is one person's choice on one video: a hint, and no reason to give up what the script tries.
 
 What each sequence holds is fixed. `[title]` is the name of the project without its label in front: `[메타광고]생선` gives `생선`.
 
@@ -68,4 +68,4 @@ Once the user has approved the script, build the cut in the Premiere project. Ne
 
 Until a narration is recorded, a voice made on this Mac may hold its place. Say that it is temporary.
 
-No single command does all this yet. Say plainly what has not been placed.
+`place.mjs` lays footage, sounds and captions; the rest is done tool by tool. Say plainly what has not been placed.

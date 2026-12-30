@@ -20,7 +20,7 @@ Work in this order and stop where the user decides:
 - The job: the product, where the video runs, what must be in it, who acts and where. Ask only for what the request does not tell.
 - The product, since everything said or shown about it comes from its file: `${CLAUDE_PLUGIN_ROOT}/knowledge/products/overview.md`, then `${CLAUDE_PLUGIN_ROOT}/knowledge/products/microwave-grill.md` (전자레인지 그릴) or `${CLAUDE_PLUGIN_ROOT}/knowledge/products/smokeless-grill.md` (무연 그릴).
 - For a Meta ad, its awareness stage: `${CLAUDE_PLUGIN_ROOT}/knowledge/awareness-stages.md` says what each stage has to do. Ask for the stage when it is not given.
-- What earlier videos tried and earned, and what people corrected: `python3 -I "${CLAUDE_PLUGIN_ROOT}/engine/record/record.py" trials` and the same with `points`. A result of one video is a lead and no proof.
+- What earlier videos tried and earned, and what people corrected: `node "${CLAUDE_PLUGIN_ROOT}/engine/record/record.mjs" trials` and the same with `points`. A result of one video is a lead and no proof.
 - What the team has made: `${CLAUDE_PLUGIN_ROOT}/knowledge/styles/common.md` and the file of the category in the same folder: `meta-ad.md`, `recipe.md`, `story.md`, `mukbang.md`, `vlog.md` or `notice.md`. They tell what was made, not what worked.
 - For a kind of video the team has not made, or when the user asks: search the web for what holds viewers in short videos of this field now. Take the mechanism and say where it comes from. Never take lines.
 

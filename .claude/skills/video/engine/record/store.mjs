@@ -1,0 +1,92 @@
+// Keeps experience/ on this Mac and the team's database alike. The database is the original; the folder is a copy to read and to write in.
+// Nothing is ever deleted there, and the text before each change is kept (schema.sql).
+import crypto from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { parseEnv } from "node:util";
+import { neon } from "@neondatabase/serverless";
+import { nfc, Stop } from "../base.mjs";
+import { ROOT } from "../tools.mjs";
+
+const PLACE = /^(videos|retrospectives|handoffs)\/[^/]+\.(md|json)$/;
+const STATE = ".synced.json";   // path -> version and hash of the last text that both sides had
+const THEIRS = ".theirs";       // the team's text of a record that was changed on both sides
+const hash = body => crypto.createHash("sha1").update(body).digest("hex");
+
+// The database of the team, or null when this Mac has no key.
+export function database() {
+  let url;
+  try { url = parseEnv(fs.readFileSync(path.join(ROOT, ".env"), "utf8")).NEON_RECORDS_URL; } catch { /* no file */ }
+  if (!url) return null;
+  // The driver would find this out too, but its message shows the whole key.
+  if (!/^postgres(ql)?:\/\/[^\s:@/]+:[^\s@/]+@[^\s:@/]+(:\d+)?\/[^\s/?]+(\?\S*)?$/.test(url)) throw new Stop("the key NEON_RECORDS_URL in .env is not whole; copy it again");
+  const sql = neon(url, { fetchOptions: { signal: AbortSignal.timeout(30_000) } });
+  return {
+    list: () => sql`select path, version from records`,
+    read: paths => sql`select path, body, version, changed_by, changed_at from records where path = any(${paths})`,
+    // Both answer with the new version, or with nothing when somebody else was first.
+    add: async (file, body, who) => (await sql`insert into records (path, body, changed_by) values (${file}, ${body}, ${who}) on conflict do nothing returning version`)[0]?.version,
+    change: async (file, body, version, who) => (await sql`update records set body = ${body}, version = version + 1, changed_by = ${who} where path = ${file} and version = ${version} returning version`)[0]?.version,
+  };
+}
+
+export function write(file, body) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(`${file}.new`, body);
+  fs.renameSync(`${file}.new`, file);
+}
+
+const load = root => { try { return JSON.parse(fs.readFileSync(path.join(root, STATE), "utf8")); } catch { return {}; } };
+const save = (root, state) => write(path.join(root, STATE), JSON.stringify(state, null, 1));
+
+function local(root) {
+  const out = new Map();
+  for (const part of ["videos", "retrospectives", "handoffs"]) {
+    const folder = path.join(root, part);
+    for (const n of fs.existsSync(folder) ? fs.readdirSync(folder) : []) {
+      const place = nfc(`${part}/${n}`);
+      if (PLACE.test(place) && !n.startsWith(".")) out.set(place, fs.readFileSync(path.join(folder, n), "utf8"));
+    }
+  }
+  return out;
+}
+
+// Sends what was changed here and fetches what was changed elsewhere. A record that was changed on both sides stays as it is on both,
+// and the team's text is laid beside it for someone to join them: see settle.
+export async function sync(root, db, who = os.userInfo().username) {
+  const state = load(root), here = local(root), there = new Map((await db.list()).map(r => [r.path, r.version])), out = { sent: [], fetched: [], differ: [] };
+  const changed = p => here.has(p) && hash(here.get(p)) !== state[p]?.hash;
+  const wanted = [...there.keys()].filter(p => PLACE.test(p) && (there.get(p) !== state[p]?.version || !here.has(p)));
+  const theirs = new Map((wanted.length ? await db.read(wanted) : []).map(r => [r.path, r]));
+  const agree = (p, body, version) => { state[p] = { version, hash: hash(body) }; save(root, state); };
+  const lay = r => { write(path.join(root, THEIRS, r.path), r.body); out.differ.push(`${r.path}, changed by ${r.changed_by}`); };
+  for (const p of [...new Set([...here.keys(), ...theirs.keys()])].sort()) {
+    const other = theirs.get(p), body = here.get(p);
+    if (other) {
+      if (other.body === body) agree(p, body, other.version);
+      else if (changed(p)) lay(other);
+      else { write(path.join(root, p), other.body); agree(p, other.body, other.version); out.fetched.push(p); }
+    } else if (changed(p)) {
+      const version = there.has(p) ? await db.change(p, body, state[p].version, who) : await db.add(p, body, who);
+      if (version) { agree(p, body, version); out.sent.push(p); }
+      else lay((await db.read([p]))[0]);   // changed elsewhere in this very moment
+    }
+  }
+  return out;
+}
+
+// Says that the text here now holds both changes. The next sync sends it.
+export async function settle(root, db, place) {
+  const p = nfc(place), beside = path.join(root, THEIRS, p);
+  if (!PLACE.test(p) || !fs.existsSync(beside)) throw new Stop(`${p} was not changed on both sides`);
+  const [other] = await db.read([p]);
+  if (fs.readFileSync(beside, "utf8") !== other.body) {
+    write(beside, other.body);
+    throw new Stop(`${p} was changed again by ${other.changed_by}. The new text is in ${beside}; join it too, then settle again`);
+  }
+  const state = load(root);
+  state[p] = { version: other.version, hash: hash(other.body) };
+  save(root, state);
+  fs.rmSync(beside);
+}

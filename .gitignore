@@ -5,6 +5,10 @@ node_modules/
 .claude/settings.local.json
 .claude/skills/video/evals/results/
 
+# The records lie in the team's database; the folder is this Mac's copy
+experience/*
+!experience/.gitkeep
+
 # Work on videos stays on the computer
 jobs/*
 !jobs/.gitkeep

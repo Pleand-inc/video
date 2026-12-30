@@ -7,7 +7,7 @@ description: Looks back on the records of finished videos and proposes what to a
 
 A retrospective turns what the videos earned, and the corrections that come back, into better guidance. It also takes away what did not help: each text that stays costs attention in every video. Its aim is videos that earn more, not first cuts that a person changes less.
 
-1. Run `python3 -I "${CLAUDE_PLUGIN_ROOT}/engine/record/record.py" retrospective`. It writes `experience/retrospectives/<date>.md` with the finished videos, how much of each first cut was kept, what each video tried and earned, and the open points. When it says that there is no finished record, tell the user and stop.
+1. Run `node "${CLAUDE_PLUGIN_ROOT}/engine/record/record.mjs" retrospective`. It fetches the records of the whole team first. It writes `experience/retrospectives/<date>.md` with the finished videos, how much of each first cut was kept, what each video tried and earned, and the open points. When it says that there is no finished record, tell the user and stop.
 2. Read the records of the videos it names. Points under two names that mean the same count as one: correct the name in the records, delete the new file and run step 1 again.
 3. Look for what to propose:
    - **A `fault` marked `often`** (three videos): find the text that should have prevented it. Change or shorten that text before you add one. When code can measure the fault, propose a check instead of a sentence.
@@ -22,5 +22,5 @@ A retrospective turns what the videos earned, and the corrections that come back
    - `split-long-captions` -> changed: recipe.md, "그렇게 하자"
    ```
 
-   The word after the arrow is `added`, `changed`, `removed` or `left`.
-6. Test what you changed: `python3 -I "${CLAUDE_PLUGIN_ROOT}/engine/record/test_record.py"`, the test beside any code you touched, and `claude plugin validate` on the plugin. Report what changed, what was left, what the results say so far, and whether `kept` rises. `kept` says how much work was left to a person, and nothing about how good a video is.
+   The word after the arrow is `added`, `changed`, `removed` or `left`. Then send the file and the corrected records to the team with `record.mjs sync`.
+6. Test what you changed: `node "${CLAUDE_PLUGIN_ROOT}/engine/record/test_record.mjs"`, the test beside any code you touched, and `claude plugin validate` on the plugin. Report what changed, what was left, what the results say so far, and whether `kept` rises. `kept` says how much work was left to a person, and nothing about how good a video is.
