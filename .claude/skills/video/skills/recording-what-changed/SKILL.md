@@ -9,7 +9,7 @@ The record is how the next video gets better at its aim, views and sales. It hol
 
 `record.mjs` below is `node "${CLAUDE_PLUGIN_ROOT}/engine/record/record.mjs"`, and `cut.mjs` lies beside it. They read saved project files, without Premiere and without footage, so a project in the shared Drive may be read where it lies.
 
-The records belong to the team: they lie in its database, and `experience/` is this Mac's copy. Every command fetches what is new, and those that write send it. After you have written into a record by hand, run `record.mjs sync`, or the others do not see it. When it says that a record was changed on two Macs, join both texts in the file under `experience/`, then run `record.mjs settle <file>` and `record.mjs sync`. When it says that the team's records were not reached, go on, tell the user, and sync later.
+The records belong to the team: they lie in its database, and `experience/` is this Mac's copy. Nobody sends or fetches them by hand: every command fetches what is new, those that write send it, and what you write into a record yourself is sent when your answer ends. When you are told that a record was changed on two Macs, join both texts in the file under `experience/` so that nothing of either is lost, then run `record.mjs settle <file>`, which sends it. When the team's records were not reached, go on and tell the user; they are sent once the database answers.
 
 ## When the first cut is handed over
 
@@ -38,8 +38,7 @@ The category is the file in `knowledge/styles/` that you planned by. Without thi
    - `# Why`: the reasons. Mark what is your own guess as a guess.
    - `# Points`: one line for each correction that could hold for another video, in the form ``- `split-long-captions` (taste): "한 줄에 하나만" (user), 5 captions divided``. Run `record.mjs points` first and reuse the name of a point that means the same, since the count goes by the name. What was true of this footage only is no point.
    - The word in brackets says what kind of correction it was. `fault`: wrong in any video, such as a false claim, a line that contradicts another or a caption outside the safe area. `taste`: the person liked it better another way. `result`: what a video earned speaks for it. When you cannot tell a fault from a taste, ask.
-5. Send it to the team with `record.mjs sync`.
-6. Say how much was kept, and which points are now marked `often`. Do not start a retrospective and do not offer new rules.
+5. Say how much was kept, and which points are now marked `often`. Do not start a retrospective and do not offer new rules.
 
 If there is no handoff, the video cannot be compared. Say so; do not guess what the first cut was.
 

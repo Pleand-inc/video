@@ -11,7 +11,8 @@ import { Stop } from "../base.mjs";
 import { TICKS } from "../project.mjs";
 import { compare, Reader, say } from "./cut.mjs";
 import { main } from "./record.mjs";
-import { settle, sync, write } from "./store.mjs";
+import { keep } from "./auto.mjs";
+import { settle, sync, unsent, write } from "./store.mjs";
 
 const faults = [], read = file => fs.readFileSync(file, "utf8"), log = console.log;
 const want = (name, found, wanted) => { if (!isDeepStrictEqual(found, wanted)) faults.push(`${name}: ${JSON.stringify(found)} instead of ${JSON.stringify(wanted)}`); };
@@ -200,6 +201,32 @@ async function sharing(temp) {
   want("changed elsewhere in the same moment", [await sync(a, late, "a"), db.rows.get(p).body, get(a)], [{ ...none, differ: [`${p}, changed by c`] }, "meanwhile", "mine"]);
 }
 
+// What Claude Code runs by itself when a session begins (true) and after each answer (false).
+async function unasked(temp) {
+  const db = new Shared(), [a, b] = ["a", "b"].map(n => path.join(temp, "auto", n)), p = "videos/26.01.03_탕.md", quiet = { lines: [], act: false };
+  const set = (root, body) => write(path.join(root, p), body), get = root => read(path.join(root, p));
+  const down = new Proxy({}, { get: () => async () => { throw new Error("the database was asked"); } });
+  set(a, "by hand");
+  want("a record written by hand is seen", unsent(a), [p]);
+  want("it is sent after the answer", [await keep(a, db, false, "a"), db.rows.get(p).body, unsent(a)], [quiet, "by hand", []]);
+  want("nothing changed, nobody asked", await keep(a, down, false, "a"), quiet);
+  want("a session that begins fetches", [await keep(b, db, true, "b"), get(b)], [quiet, "by hand"]);
+  set(a, "by hand, a"); set(b, "by hand, b");
+  await keep(a, db, false, "a");
+  const held = await keep(b, db, false, "b");
+  want("a change on two Macs makes Claude go on once", [held.act, held.lines.length, held.lines[0]?.includes("by a on another"), held.lines[0]?.includes(`settle ${p}`)], [true, 1, true, true]);
+  want("and not after every answer", await keep(b, db, false, "b"), quiet);
+  const told = await keep(b, db, true, "b");
+  want("the next session is told of it", [told.act, told.lines.length, db.rows.get(p).body, get(b)], [false, 1, "by hand, a", "by hand, b"]);
+  set(b, "by hand, a, b");
+  await settle(b, db, p);
+  want("the joined text goes out by itself", [await keep(b, db, false, "b"), db.rows.get(p).body], [quiet, "by hand, a, b"]);
+  // Two sessions of one Mac finish at once and both send the same text: the second finds its version taken.
+  const twice = Object.assign(new Shared(), { rows: db.rows, change: async (...args) => { await Shared.prototype.change.apply(db, args); return Shared.prototype.change.apply(db, args); } });
+  set(b, "sent twice");
+  want("two sessions that send the same text do not clash", [await keep(b, twice, false, "b"), db.rows.get(p).body, unsent(b)], [quiet, "sent twice", []]);
+}
+
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), "records-"));
 try {
   const job = path.join(temp, "jobs", "26.01.02_[시험]국", "2.프로젝트"), a = path.join(job, "[시험]국_1.prproj"), b = path.join(temp, "final.prproj");
@@ -208,6 +235,7 @@ try {
   comparison(a, b);
   await keeping(a, b, path.join(temp, "experience"));
   await sharing(temp);
+  await unasked(temp);
 } finally { fs.rmSync(temp, { recursive: true }); }
 console.log(faults.length ? [`${faults.length} faults`, ...faults.map(f => `  ${f}`)].join("\n") : "the records are right");
 process.exit(faults.length ? 1 : 0);

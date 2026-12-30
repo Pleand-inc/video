@@ -1,0 +1,29 @@
+{
+  "description": "Keeps the records in experience/ and the team's database alike: fetches and sends when a session begins, and sends what was changed after each answer",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin\"; command -v node >/dev/null || exit 0; exec node \"${CLAUDE_PLUGIN_ROOT}/engine/record/auto.mjs\"",
+            "timeout": 30,
+            "statusMessage": "Fetching the team's records"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin\"; command -v node >/dev/null || exit 0; exec node \"${CLAUDE_PLUGIN_ROOT}/engine/record/auto.mjs\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

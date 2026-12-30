@@ -14,14 +14,14 @@ const STATE = ".synced.json";   // path -> version and hash of the last text tha
 const THEIRS = ".theirs";       // the team's text of a record that was changed on both sides
 const hash = body => crypto.createHash("sha1").update(body).digest("hex");
 
-// The database of the team, or null when this Mac has no key.
-export function database() {
+// The database of the team, or null when this Mac has no key. All its answers together are waited for that many milliseconds.
+export function database(wait = 30_000) {
   let url;
   try { url = parseEnv(fs.readFileSync(path.join(ROOT, ".env"), "utf8")).NEON_RECORDS_URL; } catch { /* no file */ }
   if (!url) return null;
   // The driver would find this out too, but its message shows the whole key.
   if (!/^postgres(ql)?:\/\/[^\s:@/]+:[^\s@/]+@[^\s:@/]+(:\d+)?\/[^\s/?]+(\?\S*)?$/.test(url)) throw new Stop("the key NEON_RECORDS_URL in .env is not whole; copy it again");
-  const sql = neon(url, { fetchOptions: { signal: AbortSignal.timeout(30_000) } });
+  const sql = neon(url, { fetchOptions: { signal: AbortSignal.timeout(wait) } });
   return {
     list: () => sql`select path, version from records`,
     read: paths => sql`select path, body, version, changed_by, changed_at from records where path = any(${paths})`,
@@ -33,8 +33,9 @@ export function database() {
 
 export function write(file, body) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(`${file}.new`, body);
-  fs.renameSync(`${file}.new`, file);
+  const fresh = `${file}.${process.pid}.new`;   // several sessions may write the same file in one moment
+  fs.writeFileSync(fresh, body);
+  fs.renameSync(fresh, file);
 }
 
 const load = root => { try { return JSON.parse(fs.readFileSync(path.join(root, STATE), "utf8")); } catch { return {}; } };
@@ -48,6 +49,22 @@ function local(root) {
       const place = nfc(`${part}/${n}`);
       if (PLACE.test(place) && !n.startsWith(".")) out.set(place, fs.readFileSync(path.join(folder, n), "utf8"));
     }
+  }
+  return out;
+}
+
+// Records that were written or changed here since the last sync. Asks nobody, so it costs nothing to look often.
+export function unsent(root) {
+  const state = load(root);
+  return [...local(root)].filter(([p, body]) => hash(body) !== state[p]?.hash).map(([p]) => p);
+}
+
+// The team's texts of the records that were changed on both sides and still wait for someone to join them.
+export function waiting(root) {
+  const out = new Map();
+  for (const part of ["videos", "retrospectives", "handoffs"]) {
+    const folder = path.join(root, THEIRS, part);
+    for (const n of fs.existsSync(folder) ? fs.readdirSync(folder) : []) out.set(nfc(`${part}/${n}`), fs.readFileSync(path.join(folder, n), "utf8"));
   }
   return out;
 }
@@ -70,7 +87,10 @@ export async function sync(root, db, who = os.userInfo().username) {
     } else if (changed(p)) {
       const version = there.has(p) ? await db.change(p, body, state[p].version, who) : await db.add(p, body, who);
       if (version) { agree(p, body, version); out.sent.push(p); }
-      else lay((await db.read([p]))[0]);   // changed elsewhere in this very moment
+      else {   // changed elsewhere in this very moment: on another Mac, or by another session of this Mac that sent the same text
+        const [now] = await db.read([p]);
+        if (now.body === body) agree(p, body, now.version); else lay(now);
+      }
     }
   }
   return out;

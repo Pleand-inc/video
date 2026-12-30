@@ -17,7 +17,7 @@ usage: record.mjs handoff <project> <category> <sequence> [--again] [--trial "<t
        record.mjs points [<category>]                                corrections that no retrospective has settled, most frequent first
        record.mjs trials [<category>]                                what each video tried and what it earned
        record.mjs retrospective                                      start the file of a retrospective from the finished records
-       record.mjs sync                                               send what was written into the records by hand, and fetch what the team wrote
+       record.mjs sync                                               send and fetch now, and say what differed. auto.mjs does the same unasked
        record.mjs settle <file>                                      after a record was changed on two Macs: the text here now holds both
 
 --trial is the one thing this video tries that the team has not proven, in a sentence. With --again the old one stays unless a new one is given.
@@ -195,11 +195,11 @@ async function team(root, db, needed = false) {
   try { done = await sync(root, db); } catch (e) {
     const text = `the team's records were not reached (${String(e.cause?.message ?? e.message).slice(0, 160)})`;
     if (needed) throw new Stop(text);
-    console.error(`${text}: only those on this Mac are used. Run record.mjs sync later`);
+    console.error(`${text}: only those on this Mac are used for now. They are sent and fetched by themselves once the database answers`);
     return null;
   }
   for (const [what, files] of [["sent", done.sent], ["fetched", done.fetched]]) if (files.length) console.error(`${what}: ${files.join("; ")}`);
-  for (const d of done.differ) console.error(`changed on two Macs: ${d}. The other text is in ${path.join(root, ".theirs")}: join both here, then run record.mjs settle and record.mjs sync`);
+  for (const d of done.differ) console.error(`changed on two Macs: ${d}. The other text is in ${path.join(root, ".theirs")}: join both here, then run record.mjs settle, which sends it`);
   return done;
 }
 

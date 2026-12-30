@@ -22,5 +22,5 @@ A retrospective turns what the videos earned, and the corrections that come back
    - `split-long-captions` -> changed: recipe.md, "그렇게 하자"
    ```
 
-   The word after the arrow is `added`, `changed`, `removed` or `left`. Then send the file and the corrected records to the team with `record.mjs sync`.
+   The word after the arrow is `added`, `changed`, `removed` or `left`. The file and the corrected records reach the team by themselves when your answer ends.
 6. Test what you changed: `node "${CLAUDE_PLUGIN_ROOT}/engine/record/test_record.mjs"`, the test beside any code you touched, and `claude plugin validate` on the plugin. Report what changed, what was left, what the results say so far, and whether `kept` rises. `kept` says how much work was left to a person, and nothing about how good a video is.

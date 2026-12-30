@@ -56,7 +56,7 @@ video/
 │       ├── .claude-plugin/plugin.json
 │       ├── skills/<name>/SKILL.md   one method per stage (section 5)
 │       ├── agents/              video-judge, footage-reader
-│       ├── hooks/hooks.json     only rules without exceptions (section 8)
+│       ├── hooks/hooks.json     rules without exceptions (section 8) and the sync of the records (section 11)
 │       ├── engine/              assembly and checks; the only thing that drives Premiere
 │       ├── knowledge/           read only when needed (section 9)
 │       └── evals/               tests of the harness (section 12)
@@ -215,6 +215,7 @@ The column Exists was read from the code on 2026-12-24. A guard marked "no" is p
 - The approval is not taken from `UserPromptSubmit`: that hook also runs on scheduled tasks, on reports of background agents and on messages of other sessions, so it does not prove that a person spoke.
 - The sandbox does not cover Premiere itself or a command run outside it. The engine therefore opens originals for reading only.
 - The set stays small. A preference is written as guidance, not as a hook.
+- The two hooks that exist guard nothing: they sync the records (section 11).
 
 ## 9. Knowledge
 
@@ -254,6 +255,8 @@ Approved by the user on 2026-12-29, after a look at `home`. There a retrospectiv
 - **Kinds of points.** `fault`, `taste` or `result`. A retrospective proposes rules from faults and results. A taste that comes back is put to the user as a question.
 - **A retrospective** starts when the user asks. A point in three videos of a category, or of all, is marked `often` and becomes a proposal. Claude also proposes what to change and **remove**. Only what the user approves is applied, and each decision closes its point for the videos read.
 - **Two things do not wait:** a rule that the user states from now on, and a fault of the setup.
+- **Nobody sends a record by hand.** The records lie in the team's database (decision 12). Every command of `record.mjs` fetches, and those that write send. `engine/record/auto.mjs`, which `hooks/hooks.json` starts, fetches and sends when a session begins, and after each answer it sends what was changed in `experience/`; it sees that without asking the database. Until 2026-12-30 a record written by hand reached the team only after `record.mjs sync`, a step that is forgotten. A record changed on two Macs is not merged by code: the team's text is laid beside it, Claude is held once to join both, and the next session is told again. Without packages, without a key or without a line the session starts all the same and says which it is.
+- Tried on 2026-12-30: `test_record.mjs` with a made database, the hook's own command against the team's database, and a real start of Claude Code, where a record that had been moved away came back. The start log shows both hooks registered; that the one after an answer fires in a live session was not looked at, and neither was a record sent by it to the real database, since the team's key cannot delete a test record.
 
 ### How a cut is read
 
@@ -513,13 +516,14 @@ The team's library is the shared Drive folder `클레버리_콘텐츠작업/효�
 
 ## 18. Official pages behind each part
 
-Read on 2026-12-22 with Claude Code 2.1.355. The two pages on skills were read again on 2026-12-30 before `writing-a-script` was written, and /memory and /plugin-evals for the review of the same day. What that review changed: the two skills for script and cut no longer claim the same requests, files a skill relies on are named by their full path, dates and sources of a decision stand here and not in a skill, and one word is used for one thing (a person films, a shot is the unit). The harness was compared with the pages again on 2026-12-29 with 2.1.358, except /hooks, /hooks-guide, /sub-agents and /settings-reference. Read the page again before building the part.
+Read on 2026-12-22 with Claude Code 2.1.355. The two pages on skills were read again on 2026-12-30 before `writing-a-script` was written, and /memory and /plugin-evals for the review of the same day. What that review changed: the two skills for script and cut no longer claim the same requests, files a skill relies on are named by their full path, dates and sources of a decision stand here and not in a skill, and one word is used for one thing (a person films, a shot is the unit). The harness was compared with the pages again on 2026-12-29 with 2.1.358, except /hooks, /hooks-guide, /sub-agents and /settings-reference. /hooks, /plugins/components and /plugins/loading were read on 2026-12-30 before the hooks that sync the records were written. Read the page again before building the part.
 
 | Part | What the page says | Page |
 | --- | --- | --- |
 | `CLAUDE.md` | only what Claude cannot find by reading; under 200 lines; it guides and does not enforce | code.claude.com/docs/en/best-practices, /memory |
 | Rules without exceptions | a deny rule or a hook, not a stronger sentence; keep the set small | /best-practices, /hooks-guide |
 | Blocking hooks | `onFailure: "block"`; what `UserPromptSubmit` also runs on | /hooks |
+| Hooks of the plugin | `hooks/hooks.json` at the plugin's root, loaded with the plugin in a trusted folder; they run outside the sandbox with Claude Code's own `PATH`. Plain text printed at `SessionStart` is read by Claude; exit 2 at `Stop` makes Claude go on with the error text, and `stop_hook_active` says that it already does. `-p` ends hooks that run in the background | /hooks, /plugins/components, /plugins/loading |
 | Protecting originals | `Edit` deny rules also become write limits of the sandbox | /permissions, /settings-reference, /sandboxing |
 | Skills | names, descriptions, length, links one step away, freedom by risk, plan-validate-execute, evaluations first | platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices |
 | Paths in a skill | `${CLAUDE_PLUGIN_ROOT}` becomes a path only in the text of `SKILL.md`, not in a file that Claude reads after it, and it is not set in the shell | /plugins/manifest-reference |
