@@ -24,6 +24,7 @@ The harness is the plugin in `.claude/skills/video/`. It loads only when Claude 
 - Test the comparison, the records and their sync: `node .claude/skills/video/engine/record/test_record.mjs`
 - Record what a video earned, or list what each tried and earned: `node .claude/skills/video/engine/record/record.mjs results "<video>" views=12000 days=7`, `record.mjs trials`
 - See whether the records here and the team's are alike, which the plugin's hooks keep so by themselves: `record.mjs sync`
+- Delete a record for the whole team, only when the user names it: `record.mjs remove "<video>"`
 - Lay footage, sounds and captions from a plan, outside the sandbox: `node .claude/skills/video/engine/premiere/place.mjs "<project>" <plan.json>`
 - Test the whole way to Premiere after a change to it, outside the sandbox, about two minutes: `node .claude/skills/video/engine/premiere/test_premiere.mjs [<caption.mogrt>]`
 - Offer sounds for a moment: `node .claude/skills/video/engine/sounds/pick.mjs --moment reveal --at 1.2`
@@ -39,7 +40,7 @@ The harness is the plugin in `.claude/skills/video/`. It loads only when Claude 
 - Run one heavy job at a time. This Mac is short of memory and disk.
 - Premiere is reached only through `engine/premiere/door.mjs`. A second connection beside the hub closed Premiere in the tests.
 - Premiere spells Korean paths taken apart (NFD). Compare paths after `nfc()` of `engine/base.mjs`.
-- The records in `experience/` lie in the team's Neon database, not in git. The key is in `.env`; never print it. The key cannot delete, so a test never writes to that database.
+- The records in `experience/` lie in the team's Neon database, not in git. The key is in `.env`; never print it. What is deleted there stays in `records_before` for good, so a test never writes to that database.
 - Hooks load when a session starts. After a change to `hooks/hooks.json`, start a new session or run `/reload-plugins`, and look at it with `claude --init-only --debug-file <file>`.
 - A Premiere tool that reports success may have done nothing. Read the saved project back or look at a frame.
 - Premiere saves only the project in front. Saving another open project reports success and writes nothing.

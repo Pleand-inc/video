@@ -12,7 +12,7 @@ import { TICKS } from "../project.mjs";
 import { compare, Reader, say } from "./cut.mjs";
 import { main } from "./record.mjs";
 import { keep } from "./auto.mjs";
-import { settle, sync, unsent, write } from "./store.mjs";
+import { remove, settle, sync, unsent, write } from "./store.mjs";
 
 const faults = [], read = file => fs.readFileSync(file, "utf8"), log = console.log;
 const want = (name, found, wanted) => { if (!isDeepStrictEqual(found, wanted)) faults.push(`${name}: ${JSON.stringify(found)} instead of ${JSON.stringify(wanted)}`); };
@@ -162,17 +162,19 @@ async function keeping(a, b, root) {
   want("a settled point is closed, another stays", [left.includes("shorter-captions"), left.includes("once")], [false, true]);
 }
 
-// Behaves like the database: an older version is refused.
+// Behaves like the database: an older version is refused, a deleted text is kept, and a record that comes back goes on counting.
 class Shared {
-  rows = new Map();
+  rows = new Map(); gone = new Map();
   async list() { return [...this.rows].map(([p, r]) => ({ path: p, version: r.version })); }
-  async read(paths) { return paths.map(p => ({ path: p, ...this.rows.get(p) })); }
-  async add(p, body, who) { if (this.rows.has(p)) return undefined; this.rows.set(p, { body, version: 1, changed_by: who }); return 1; }
+  async read(paths) { return paths.filter(p => this.rows.has(p)).map(p => ({ path: p, ...this.rows.get(p) })); }
+  async add(p, body, who) { if (this.rows.has(p)) return undefined; const version = (this.gone.get(p)?.version ?? 0) + 1; this.rows.set(p, { body, version, changed_by: who }); return version; }
+  async remove(p, version) { if (this.rows.get(p)?.version !== version) return false; this.gone.set(p, this.rows.get(p)); return this.rows.delete(p); }
+  async removed(paths) { return paths.filter(p => this.gone.has(p)); }
   async change(p, body, version, who) { if (this.rows.get(p)?.version !== version) return undefined; this.rows.set(p, { body, version: version + 1, changed_by: who }); return version + 1; }
 }
 
 async function sharing(temp) {
-  const db = new Shared(), [a, b] = ["a", "b"].map(n => path.join(temp, "mac", n)), p = "videos/26.01.02_국.md", none = { sent: [], fetched: [], differ: [] };
+  const db = new Shared(), [a, b] = ["a", "b"].map(n => path.join(temp, "mac", n)), p = "videos/26.01.02_국.md", none = { sent: [], fetched: [], removed: [], differ: [] };
   const set = (root, body) => write(path.join(root, p), body), get = root => read(path.join(root, p));
   set(a, "one");
   want("a new record is sent", await sync(a, db, "a"), { ...none, sent: [p] });
@@ -199,6 +201,25 @@ async function sharing(temp) {
   const late = Object.assign(new Shared(), { rows: db.rows, change: async (...args) => { db.rows.set(p, { body: "meanwhile", version: 99, changed_by: "c" }); return Shared.prototype.change.apply(db, args); } });
   set(a, "mine");
   want("changed elsewhere in the same moment", [await sync(a, late, "a"), db.rows.get(p).body, get(a)], [{ ...none, differ: [`${p}, changed by c`] }, "meanwhile", "mine"]);
+}
+
+async function deleting(temp) {
+  const db = new Shared(), [a, b, c] = ["a", "b", "c"].map(n => path.join(temp, "gone", n)), p = "videos/26.01.04_찜.md", none = { sent: [], fetched: [], removed: [], differ: [] };
+  const set = (root, body) => write(path.join(root, p), body), has = root => fs.existsSync(path.join(root, p)), refused = (root, place, words) => remove(root, db, place).then(() => false, e => e instanceof Stop && e.message.includes(words));
+  set(a, "one");
+  for (const root of [a, b, c]) await sync(root, db, "x");
+  want("a deletion of nothing", [await refused(a, "videos/none.md", "no record"), await refused(a, "../x.md", "no record")], [true, true]);
+  set(b, "two"); await sync(b, db, "b");
+  want("a text that was not seen here is not deleted", [await refused(a, p, "not the same"), has(a), db.rows.size], [true, true, 1]);
+  await sync(a, db, "a");
+  want("changed in the same moment", [await remove(a, Object.assign(Object.create(db), { remove: async () => false }), p).catch(e => e.message.includes("in this moment")), has(a)], [true, true]);
+  await remove(a, db, p);
+  want("deleted here and in the database, and kept there", [has(a), db.rows.size, db.gone.get(p).body, await sync(a, db, "a")], [false, 0, "two", none]);
+  want("another Mac lets go of it", [await sync(b, db, "b"), has(b), await sync(b, db, "b")], [{ ...none, removed: [p] }, false, none]);
+  set(c, "three");
+  want("changed on another Mac after the deletion: it goes back in", [await sync(c, db, "c"), db.rows.get(p)], [{ ...none, sent: [p] }, { body: "three", version: 3, changed_by: "c" }]);
+  want("and comes back everywhere", [await sync(a, db, "a"), read(path.join(a, p))], [{ ...none, fetched: [p] }, "three"]);
+  want("an empty database empties no Mac", [await sync(a, new Shared(), "a"), has(a)], [none, true]);
 }
 
 // What Claude Code runs by itself when a session begins (true) and after each answer (false).
@@ -235,6 +256,7 @@ try {
   comparison(a, b);
   await keeping(a, b, path.join(temp, "experience"));
   await sharing(temp);
+  await deleting(temp);
   await unasked(temp);
 } finally { fs.rmSync(temp, { recursive: true }); }
 console.log(faults.length ? [`${faults.length} faults`, ...faults.map(f => `  ${f}`)].join("\n") : "the records are right");

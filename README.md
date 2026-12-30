@@ -21,7 +21,7 @@ Makes short-form videos for Clevery kitchenware with Claude Code and Premiere Pr
    NEON_RECORDS_URL=postgresql://...
    ```
 
-   The key opens only the database of the records, and cannot delete anything; when a record is changed, the database keeps the text before it. Git ignores the file; send the key only through a password manager or a private message. Without it the harness works, with the records of this Mac alone.
+   The key opens only the database of the records, and can read, write and delete them. The database keeps the text of every changed or deleted record, and this key cannot remove what is kept. Git ignores the file; send the key only through a password manager or a private message. Without it the harness works, with the records of this Mac alone.
 6. Look whether everything is there: `npm run check`. It names what is missing and the command that installs it, and changes nothing.
 
 ## Use it

@@ -11,6 +11,8 @@ The record is how the next video gets better at its aim, views and sales. It hol
 
 The records belong to the team: they lie in its database, and `experience/` is this Mac's copy. Nobody sends or fetches them by hand: every command fetches what is new, those that write send it, and what you write into a record yourself is sent when your answer ends. When you are told that a record was changed on two Macs, join both texts in the file under `experience/` so that nothing of either is lost, then run `record.mjs settle <file>`, which sends it. When the team's records were not reached, go on and tell the user; they are sent once the database answers.
 
+Delete a record only when the user asks for it and names it: `record.mjs remove <video>` takes the record and its handoff away on every Mac of the team. Say which video it is and wait for a yes first. Removing the file under `experience/` deletes nothing; it comes back. The database keeps the last text in `records_before`, so a deletion can be taken back: read it there and write the file again.
+
 ## When the first cut is handed over
 
 Save the project, then run this once for each video, before a person edits it:

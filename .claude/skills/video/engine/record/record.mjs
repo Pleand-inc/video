@@ -5,7 +5,7 @@ import { command, nfc, round, Stop, throughProxy } from "../base.mjs";
 import { mayFetch } from "../drive.mjs";
 import { ROOT } from "../tools.mjs";
 import { compare, Reader, say } from "./cut.mjs";
-import { database, settle, sync, write } from "./store.mjs";
+import { database, remove, settle, sync, write } from "./store.mjs";
 
 const USAGE = `Keep the records of the videos: what Claude handed over, what a person made of it, and which corrections come back.
 
@@ -18,6 +18,8 @@ usage: record.mjs handoff <project> <category> <sequence> [--again] [--trial "<t
        record.mjs trials [<category>]                                what each video tried and what it earned
        record.mjs retrospective                                      start the file of a retrospective from the finished records
        record.mjs sync                                               send and fetch now, and say what differed. auto.mjs does the same unasked
+       record.mjs remove <video>                                     delete the record of a video and its handoff, for the whole team. Takes a file too,
+                                                                     such as retrospectives/2027-01-04.md. The database keeps the last text
        record.mjs settle <file>                                      after a record was changed on two Macs: the text here now holds both
 
 --trial is the one thing this video tries that the team has not proven, in a sentence. With --again the old one stays unless a new one is given.
@@ -198,7 +200,7 @@ async function team(root, db, needed = false) {
     console.error(`${text}: only those on this Mac are used for now. They are sent and fetched by themselves once the database answers`);
     return null;
   }
-  for (const [what, files] of [["sent", done.sent], ["fetched", done.fetched]]) if (files.length) console.error(`${what}: ${files.join("; ")}`);
+  for (const [what, files] of [["sent", done.sent], ["fetched", done.fetched], ["deleted by the team", done.removed]]) if (files.length) console.error(`${what}: ${files.join("; ")}`);
   for (const d of done.differ) console.error(`changed on two Macs: ${d}. The other text is in ${path.join(root, ".theirs")}: join both here, then run record.mjs settle, which sends it`);
   return done;
 }
@@ -217,13 +219,18 @@ export async function main(args) {
     points: few && (() => console.log(points(root, ...rest) || "no open points")),
     retrospective: !rest.length && (() => retrospective(root)),
     sync: !rest.length && !other && (() => {}),
+    remove: rest.length === 1 && !other && (async () => {
+      const name = nfc(rest[0]), files = name.includes("/") ? [name] : [`videos/${name}.md`, `handoffs/${name}.json`].filter(p => fs.existsSync(path.join(root, p)));
+      if (!files.length) record(root, name);
+      for (const file of files) { await remove(root, db, file); console.log(`deleted for the whole team: ${file}`); }
+    }),
     settle: rest.length === 1 && !other && (() => settle(root, database(), rest[0])),
   }[what];
   if (!run) throw new Stop(USAGE);
   mayFetch(); // a project that Drive keeps online only: one small file and no footage
   const db = other ? null : database();
-  const before = other ? null : await team(root, db, ["sync", "settle"].includes(what));
-  if (what === "sync" && !before.sent.length && !before.fetched.length && !before.differ.length) console.log("the records here and those of the team are the same");
+  const before = other ? null : await team(root, db, ["sync", "settle", "remove"].includes(what));
+  if (what === "sync" && !before.sent.length && !before.fetched.length && !before.removed.length && !before.differ.length) console.log("the records here and those of the team are the same");
   await run();
   if (before && ["handoff", "finish", "results", "settle"].includes(what)) await team(root, db);
   return what === "sync" && before.differ.length ? 1 : 0;
