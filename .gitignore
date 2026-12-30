@@ -31,3 +31,6 @@ premiere-test/*
 *.mogrt
 *.pek
 *.cfa
+
+# The one template that captions need on every Mac
+!.claude/skills/video/engine/premiere/caption.mogrt

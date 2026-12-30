@@ -42,6 +42,7 @@ The harness is the plugin in `.claude/skills/video/`. It loads only when Claude 
 - Premiere spells Korean paths taken apart (NFD). Compare paths after `nfc()` of `engine/base.mjs`.
 - The records in `experience/` lie in the team's Neon database, not in git. The key is in `.env`; never print it. What is deleted there stays in `records_before` for good, so a test never writes to that database.
 - Hooks load when a session starts. After a change to `hooks/hooks.json`, start a new session or run `/reload-plugins`, and look at it with `claude --init-only --debug-file <file>`.
+- Other panels work in the same project at the same time; 영상 작업 도구 puts bins into every new one. Make bins with the order `bins`, never by looking first and making afterwards.
 - A Premiere tool that reports success may have done nothing. Read the saved project back or look at a frame.
 - Premiere saves only the project in front. Saving another open project reports success and writes nothing.
 - A file that cannot be opened makes Premiere show a window that waits for a click and holds up every agent. Import only through the hub, which looks at the files first.

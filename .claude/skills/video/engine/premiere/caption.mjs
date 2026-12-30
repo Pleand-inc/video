@@ -1,9 +1,13 @@
 // Makes a caption file with a new text and length from a caption template of the team, and keeps its look.
 // Premiere cannot change the text of such a caption once it lies in a sequence: the tools report success and the caption disappears.
 import crypto from "node:crypto";
+import path from "node:path";
 import zlib from "node:zlib";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { Stop } from "../base.mjs";
+
+// The template that comes with the harness, so that captions work on every Mac.
+export const TEMPLATE = path.join(import.meta.dirname, "caption.mogrt");
 
 const padded = b => Buffer.concat([b, Buffer.alloc((4 - b.length % 4) % 4)]);
 
@@ -45,6 +49,7 @@ function project(data, text) {
 export function caption(template, text, frames) {
   // The previews for the browser of templates make up nine tenths of the file.
   const files = unzipSync(template, { filter: f => !/^thumb.*\.(mp4|png)$/.test(f.name) });
+  if (!Object.keys(files).some(n => n.endsWith(".prgraphic"))) throw new Stop("this caption template was made in After Effects, and its text cannot be replaced; one exported from Premiere is needed");
   const about = JSON.parse(strFromU8(files["definition.json"]));
   // Premiere applies the text that stands here when it imports the file, so it must be the same.
   for (const c of about.clientControls ?? []) if (c.type === 6) for (const e of c.value?.strDB ?? []) e.str = text;

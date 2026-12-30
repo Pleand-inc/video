@@ -3,9 +3,11 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { strToU8, zipSync } from "fflate";
 import { command, Stop } from "../base.mjs";
-import { FRAME } from "../project.mjs";
+import { FRAME, Project } from "../project.mjs";
 import { makeFootage } from "../setup/make_test_footage.mjs";
+import { TEMPLATE } from "./caption.mjs";
 import { enter } from "./door.mjs";
 
 const USAGE = `Test the whole way to Premiere: setups and placing by several agents at once, planted faults, a killed agent, a damaged file.
@@ -13,7 +15,7 @@ const USAGE = `Test the whole way to Premiere: setups and placing by several age
 usage: test_premiere.mjs [<caption.mogrt>] [--rounds 2]       exit 0 when every saved file agrees with its plan
 
 Premiere must be open, and runs outside Claude Code's sandbox. Other projects may stay open. It takes two to three minutes, works in a temporary folder and closes
-its own projects. Without a caption template of the team, captions are left out. Run it after a change in engine/premiere or in setup.mjs.`;
+its own projects. Captions are made from the harness's own template, or from the one that is given. Run it once on a new Mac, and after a change in engine/premiere or in setup.mjs.`;
 
 const SEQUENCES = ["02.시험_2", "04.인서트"], FILES = [["1.원본/IMG_9999.MOV", 780], ["1.원본/IMG_0001.MOV", 660], ["1.원본/항공샷/IMG_0002.MOV", 420], ["1.원본/주말촬영/IMG_0003.MOV", 160]];
 const HERE = import.meta.dirname, ticks = n => String(n * FRAME);
@@ -35,13 +37,13 @@ function plan(sequence, seed, template) {
   }
   for (let i = 0; i < 6; i++) cuts.push({ file: FILES[next(3)][0], from: next(300), length: 30, at: 40 + i * 150, track: 2, scale: [100, 85.5][i % 2], turn: i % 3 ? 0 : 90, off: i === 4 });
   for (let i = 0; i < 8; i++) sounds.push({ file: "3.자료/ding.wav", from: next(20), length: 10 + next(20), at: 33 + i * 120, track: 3 });
-  if (template) for (let i = 0; i < 16; i++) captions.push({ text: `자막 ${seed} "${i}" & 끝`, template, at: i * 80, length: 30 + next(50), track: 3 });
+  for (let i = 0; i < 16; i++) captions.push({ text: `자막 ${seed} "${i}" & 끝`, template, at: i * 80, length: 30 + next(50), track: 3 });
   return { sequence, cuts, sounds, captions, replace: true };
 }
 
 await command(import.meta, async args => {
-  const at = args.indexOf("--rounds"), rounds = at < 0 ? 2 : Number(args.splice(at, 2)[1]), [template, ...more] = args;
-  if (more.length || !(rounds > 0) || template && !(template.endsWith(".mogrt") && fs.existsSync(template))) throw new Stop(USAGE);
+  const at = args.indexOf("--rounds"), rounds = at < 0 ? 2 : Number(args.splice(at, 2)[1]), [template = TEMPLATE, ...more] = args;
+  if (more.length || !(rounds > 0) || !(template.endsWith(".mogrt") && fs.existsSync(template))) throw new Stop(USAGE);
   const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "premiere-"))), jobs = ["26.01.02_[시험]시험", "26.01.03_[다른]시험"].map(n => path.join(temp, n)), faults = [];
   const project = job => path.join(job, "2.프로젝트", `${path.basename(job).slice(9)}_1.prproj`);
   const expect = (what, good, found) => { console.log(`${good ? "ok   " : "FAULT"} ${what}`); if (!good) faults.push(`${what}: ${found}`); };
@@ -57,7 +59,7 @@ await command(import.meta, async args => {
       const checked = r.code === 0 && await agent("../setup/check.mjs", jobs[i]).done;
       expect(`setup ${i + 1} of 2 at once`, checked && checked.code === 0, checked ? checked.out : r.out);
     }
-    if (faults.length) return 1;
+    if (faults.length) { console.log(faults.map(f => `  ${f}`).join("\n")); return 1; }
 
     for (let round = 1; round <= rounds; round++) {
       const work = jobs.flatMap((job, j) => SEQUENCES.map((s, n) => { fs.writeFileSync(path.join(temp, `${path.basename(job)}-${n}.json`), JSON.stringify(plan(s, round * 100 + j * 10 + n, template))); return [job, n]; }));
@@ -86,6 +88,26 @@ await command(import.meta, async args => {
     expect("the agent behind a killed one", agrees(behind), behind.out);
     const again = await lay(job, 1).done;
     expect("the killed work, run again", agrees(again), again.out);
+
+    // Another panel makes a bin a second time, puts something into it, and adds one of its own.
+    const names = ["원본", "프로젝트", "자료", "효과음", "BGM", "NEST", "기타"], sound = path.join(job, "3.자료", "second.wav");
+    fs.copyFileSync(path.join(job, "3.자료", "ding.wav"), sound);
+    await door.hold(file);
+    const twice = await door.must("create_bin", { name: "BGM" });
+    await door.must("create_bin", { name: "다른 패널" });
+    await door.must("import_media", { file_paths: [sound], target_bin: twice.nodeId });
+    await door.give();
+    const tidied = await door.order("bins", { project: file, names });
+    await door.order("save", { project: file });
+    const { bins, items } = new Project(file).tree(), top = bins.filter(b => b.length === 1).map(b => b[0]);
+    expect("bins that another panel made twice are one again", tidied.merged === 1 && names.every(n => top.filter(t => t === n).length === 1) && top.includes("다른 패널")
+      && items.filter(i => i.name === "second.wav" && i.bin.join("/") === "BGM").length === 1, JSON.stringify({ tidied, top, items: items.filter(i => i.name === "second.wav") }));
+
+    const foreign = path.join(temp, "after-effects.mogrt");
+    fs.writeFileSync(foreign, zipSync({ "definition.json": strToU8("{}"), "project.aegraphic": strToU8("x") }));
+    fs.writeFileSync(path.join(temp, `${path.basename(job)}-9.json`), JSON.stringify({ sequence: SEQUENCES[0], captions: [{ text: "자막", template: foreign, at: 0, length: 60, track: 4 }] }));
+    const strange = await lay(job, 9).done;
+    expect("a caption template of After Effects is refused", strange.code !== 0 && strange.out.includes("After Effects"), strange.out);
 
     await door.hold(file);
     const bad = path.join(job, "3.자료", "damaged.png"), refused = await door.ask("import_media", { file_paths: [bad], target_bin: "자료" });

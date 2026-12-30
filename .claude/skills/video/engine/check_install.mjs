@@ -48,6 +48,11 @@ const premieres = list("/Applications").filter(e => e.name.startsWith("Adobe Pre
 if (premieres.length && !premieres.includes(TESTED_PREMIERE)) row("note", "Premiere", `${premieres.join(", ")}; the harness was tested with ${TESTED_PREMIERE}`);
 else need(premieres.length, "Premiere", premieres.join(", "), "install Adobe Premiere Pro from Creative Cloud");
 
+// Premiere takes another font without a word when the one of the captions is not there. Font apps keep theirs in hidden places, so macOS is asked; it takes some ten seconds.
+const FONT = "TDTDCloudGo", fonts = spawnSync("/usr/sbin/system_profiler", ["SPFontsDataType"], { encoding: "utf8", maxBuffer: 1 << 28 }).stdout ?? "";
+if (fonts.includes(`${FONT}:`)) row("ok", "Font of the captions", FONT);
+else row("note", "Font of the captions", `${FONT} (TDTD구름고딕) ${fonts.trim() ? "is not active on this Mac, so captions show another font; turn it on in the app Mewpot Font" : "could not be looked for"}`);
+
 // The folder in CloudStorage carries the account's name, and Drive names its parts in the language of the Mac. macOS may store Korean names taken apart.
 function shared() {
   let level = list(path.join(HOME, "Library/CloudStorage")).filter(e => e.name.startsWith("GoogleDrive-")).map(e => path.join(HOME, "Library/CloudStorage", e.name));

@@ -7,7 +7,8 @@
   },
   "scripts": {
     "check": "node .claude/skills/video/engine/check_install.mjs",
-    "panel": "premiere-pro-mcp --install-cep"
+    "panel": "premiere-pro-mcp --install-cep",
+    "test:premiere": "node .claude/skills/video/engine/premiere/test_premiere.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "1.2.2",

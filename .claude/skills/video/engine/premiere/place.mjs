@@ -5,7 +5,7 @@ import path from "node:path";
 import { command, nfc, round, Stop } from "../base.mjs";
 import { FRAME, one, text } from "../project.mjs";
 import { Reader } from "../record/cut.mjs";
-import { caption } from "./caption.mjs";
+import { caption, TEMPLATE } from "./caption.mjs";
 import { enter } from "./door.mjs";
 
 const USAGE = `Lay cuts, sounds and captions into sequences of a project that the harness made, save it, and compare the saved file with the plan.
@@ -21,7 +21,7 @@ Each plan fills one sequence:
 
 All times are frames at 59.94 per second: from in the file, at in the sequence. Tracks count from 1; sound is the audio track of the cut's own sound and is that of
 the picture when left out. off disables the picture and mute the sound of a cut. mute, scale, turn and off may be left out. A file is named from the work folder or in full, and must be in the project's bins already.
-A template is a caption file of the team with one Korean text; its look stays.
+A template is a caption file exported from Premiere with one Korean text; its look stays. Left out, it is caption.mogrt beside this tool, in the team's usual style.
 
 The tracks that a plan names must be empty or hold what the plan says; "replace": true clears them first. Other tracks are left alone.
 What the saved file shows wrong or missing is laid again, up to three times. Several of these may run at once, for one project or for several.
@@ -35,16 +35,20 @@ const plain = t => nfc(t).replace(/\s+/g, " ").trim();
 function read(file, folder) {
   let plan;
   try { plan = JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { throw new Stop(`cannot read the plan ${file}: ${e.message}`); }
-  const { sequence, cuts = [], sounds = [], captions = [], replace = false } = plan, faults = [];
+  const { sequence, cuts = [], sounds = [], captions = [], replace = false } = plan, faults = [], tried = new Set();
   const whole = (row, what, key, least) => { if (!Number.isInteger(row[key]) || row[key] < least) faults.push(`${what}: ${key} is ${row[key]}`); };
   const media = (row, what) => { row.file = path.resolve(folder, row.file ?? ""); if (!fs.existsSync(row.file)) faults.push(`${what}: no file ${row.file}`); };
   if (!sequence) faults.push("no sequence is named");
   cuts.forEach((c, i) => { Object.assign(c, { sound: c.sound ?? c.track, scale: c.scale ?? 100, turn: c.turn ?? 0, off: c.off ?? false, mute: c.mute ?? false }); media(c, `cut ${i + 1}`); whole(c, `cut ${i + 1}`, "sound", 1); });
   sounds.forEach((s, i) => media(s, `sound ${i + 1}`));
   captions.forEach((c, i) => {
-    c.template = path.resolve(path.dirname(file), c.template ?? "");
+    c.template = c.template ? path.resolve(path.dirname(file), c.template) : TEMPLATE;
     if (!plain(c.text ?? "")) faults.push(`caption ${i + 1}: no text`);
     if (!fs.existsSync(c.template) || !c.template.endsWith(".mogrt")) faults.push(`caption ${i + 1}: no template ${c.template}`);
+    else if (!tried.has(c.template)) {   // before Premiere is touched
+      tried.add(c.template);
+      try { caption(fs.readFileSync(c.template), "가", 60); } catch (e) { faults.push(`caption ${i + 1}: ${path.basename(c.template)}: ${e.message}`); }
+    }
   });
   for (const [what, rows] of [["cut", cuts], ["sound", sounds], ["caption", captions]]) rows.forEach((r, i) => {
     for (const [key, least] of [["at", 0], ["length", 1], ["track", 1], ...what === "caption" ? [] : [["from", 0]]]) whole(r, `${what} ${i + 1}`, key, least);

@@ -19,7 +19,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { nfc } from "../base.mjs";
 import { enter } from "../premiere/door.mjs";
-import { FRAME } from "../project.mjs";
+import { FRAME, Project } from "../project.mjs";
 import { damaged, find } from "../tools.mjs";
 import { makeGuide } from "./guide.mjs";
 import { FFMPEG, syncClips } from "./sync.mjs";
@@ -176,9 +176,10 @@ async function build(job) {
     // The tools work in the project in front, so no other agent may bring another one there until this is closed.
     await p.hold();
     // The tool reports a failure when the path holds Korean, though the project is made. So look, and do not trust the answer.
+    // Empty bins may stand in it: panels of the editors, such as 영상 작업 도구, put their own into every new project.
     const isNewAndEmpty = async () => {
       const now = await p.ask("get_project_info");
-      if (!now.ok || nfc(now.data.path) !== nfc(job.working) || now.data.numItems !== 0) throw new Error(`the new project did not open: ${now.text.slice(0, 300)}`);
+      if (!now.ok || nfc(now.data.path) !== nfc(job.working) || now.data.numItems !== 0 && !(await p.must("list_project_items")).every(i => i.type === "bin")) throw new Error(`the new project did not open: ${now.text.slice(0, 300)}`);
     };
     ours = true;
     await p.ask("create_project", { path: job.working });
@@ -186,7 +187,7 @@ async function build(job) {
     await p.unlock(isNewAndEmpty);
     await p.only(job.working);
 
-    for (const name of BINS) await p.must("create_bin", { name });
+    await p.order("bins", { project: job.working, names: BINS });
     const bins = new Set(BINS);
     const bin = async place => { // makes every missing bin of a path such as 원본/주말촬영/항공샷
       const parts = place.split("/");
@@ -230,8 +231,15 @@ async function build(job) {
     made = await sequences();
     if (!made.has(GUIDE)) throw new Error(`${GUIDE} was not imported`);
     await p.must("move_items_to_bin", { item_ids: [made.get(job.speech), made.get(GUIDE)], target_bin: "프로젝트" });
-    await p.order("save", { project: job.working });
-    await p.must("close_project", { save_first: true });
+    // Another panel may have added a bin meanwhile, so the saved file decides.
+    for (let n = 0; ; n++) {
+      await p.order("bins", { project: job.working, names: BINS });
+      await p.order("save", { project: job.working });
+      const top = new Project(job.working).tree().bins.filter(b => b.length === 1).map(b => nfc(b[0])), wrong = BINS.filter(name => top.filter(t => t === name).length !== 1);
+      if (!wrong.length) break;
+      if (n === 4) throw new Error(`these bins are missing or there twice, though they were put in order five times: ${wrong.join(", ")}. Another panel of Premiere may keep making them`);
+    }
+    await p.must("close_project", { save_first: false });
   } catch (e) {
     if (ours) await discard(door, job.working, e);
     throw e;

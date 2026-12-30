@@ -32,7 +32,9 @@ export function check(folder) {
   const p = new Project(path.join(home, file)), { bins, items } = p.tree(), found = p.sequences();
 
   const top = bins.filter(b => b.length === 1).map(b => b[0]), loose = items.filter(i => !i.bin.length).map(i => i.name);
-  say(equal(sorted(top), sorted(BINS)), `bins at the top: ${top.join(", ")}`);
+  // Another panel of the editors may have put an empty bin of its own beside them.
+  const wrong = BINS.filter(b => top.filter(t => t === b).length !== 1), foreign = top.filter(t => !BINS.includes(t) && items.some(i => i.bin[0] === t));
+  say(!wrong.length && !foreign.length, `bins at the top: ${top.join(", ")}`);
   say(!loose.length, `items outside every bin: ${loose.join(", ")}`);
 
   const title = nfc(plan.title), speech = `02.${title}_1`, topics = plan.topics.map(nfc);

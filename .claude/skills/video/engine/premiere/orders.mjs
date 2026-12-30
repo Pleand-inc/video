@@ -29,6 +29,17 @@ export const ORDERS = {
   // Every clip in the bins, with the file behind it.
   items: ({ project: path }) => `${project(path)} var o = []; walk(P.rootItem, function (c) { var f = ""; try { f = c.getMediaPath(); } catch (e) {} if (f) o.push([c.nodeId, f]); }); return __result({ items: o, ms: took() });`,
 
+  // Sees that each of these bins stands once at the top. Other panels make bins in a new project too, at any moment. This looks and makes in one go, so it never
+  // makes a second one; where another panel did, what lies in it moves to the first and the empty one goes. Bins with other names are left alone.
+  bins: ({ project: path, names }) => `${project(path)} var names = ${lit(names.map(forms))}, made = 0, merged = 0;
+    function empty(b) { return !b.children || b.children.numItems === 0; }
+    for (var n = 0; n < names.length; n++) {
+      var same = []; for (var i = 0; i < P.rootItem.children.numItems; i++) { var c = P.rootItem.children[i]; if (c.type === ProjectItemType.BIN && among(c.name, names[n])) same.push(c); }
+      if (!same.length) { P.rootItem.createBin(names[n][0]); made++; }
+      for (var k = same.length - 1; k > 0; k--) { for (var i = same[k].children.numItems - 1; i >= 0; i--) same[k].children[i].moveBin(same[0]); if (empty(same[k])) { same[k].deleteBin(); merged++; } }
+    }
+    return __result({ made: made, merged: merged, ms: took() });`,
+
   // Removes, then lays cuts, sounds and captions into one sequence. Times are ticks, tracks count from 0. A cut without "to" is laid whole. missing: captions that Premiere did not lay.
   build: ({ project: path, sequence: name, remove = [], cuts = [], sounds = [], captions = [] }) => `${project(path)} ${sequence(name)}
     var gone = ${lit(remove)}, cuts = ${lit(cuts)}, sounds = ${lit(sounds)}, captions = ${lit(captions)}, m = {}, missing = [], looks = {}, SCALE = ${lit(["Scale", "비율 조정"])}, TURN = ${lit(["Rotation", "회전"])};

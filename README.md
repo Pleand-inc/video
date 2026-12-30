@@ -22,7 +22,9 @@ Makes short-form videos for Clevery kitchenware with Claude Code and Premiere Pr
    ```
 
    The key opens only the database of the records, and can read, write and delete them. The database keeps the text of every changed or deleted record, and this key cannot remove what is kept. Git ignores the file; send the key only through a password manager or a private message. Without it the harness works, with the records of this Mac alone.
-6. Look whether everything is there: `npm run check`. It names what is missing and the command that installs it, and changes nothing.
+6. Turn on the font of the captions, `TDTD구름고딕`, in the app Mewpot Font.
+7. Look whether everything is there: `npm run check`. It names what is missing and the command that installs it, and changes nothing.
+8. Open Premiere and try the whole way once: `npm run test:premiere`. It takes two to four minutes, works in a temporary folder with projects of its own, and finds what the check cannot see, such as another panel of Premiere that gets in the way. Do not click in Premiere meanwhile. From within Claude Code it runs outside the sandbox.
 
 ## Use it
 
@@ -38,6 +40,7 @@ Several sessions may work at once, on one video or on several: their orders to P
 git pull
 npm ci
 npm run check
+npm run test:premiere    # with Premiere open
 ```
 
 When the check says that the panel is out of date, quit Premiere and run `npm run panel` again.

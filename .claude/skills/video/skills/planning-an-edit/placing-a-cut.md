@@ -45,6 +45,7 @@ The tools that may be called are listed in `engine/premiere/client.mjs`. Hold th
 | A film with another frame rate starts on one of its own frames, up to three of ours early | Nothing; `place.mjs` allows for it. Do not lower the rate of a file for this |
 | `place.mjs` says that a sequence holds clips the plan does not name | Look whose they are. `"replace": true` only when they are the harness's own |
 | A caption template is refused because it holds none or several Korean texts | Choose a template with one text, or make one caption for each |
+| A caption template is refused because it was made in After Effects, as all of `자막템플릿` in the shared Drive are | Leave `template` out, which takes the harness's own, or let the editor export one from Premiere |
 | `the hub to Premiere ended` | Look whether Premiere is still open. After a crash it opens its recovered version by itself: count the sequences, close it without saving and open the file again. Then run the same plan again |
 | `delete_sequence` and `delete_project_item` fail as soon as the project holds a caption or `07.쇼츠폼` | Do not delete; fill the sequences that setup made |
 | `check.mjs` lists faults for `02` after the speech cut | Expected: it compares `02` with the full copy. Any other fault is real |
